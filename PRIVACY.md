@@ -55,7 +55,7 @@ The use of information received from Chrome APIs adheres to the Chrome Web Store
 
 ### Changes and contact
 
-If this policy changes, the date above changes. Questions: open an issue in the project repository: https://github.com/ofgworks/live-subtitles-anywhere/issues. Contact e-mail: gulecomerfarukk@gmail.com.
+If this policy changes, the date above changes. Questions: open an issue in the project repository: https://github.com/ofgworks/live-subtitles-anywhere/issues. Contact e-mail: omerfgulec00@gmail.com.
 
 ---
 
@@ -107,7 +107,7 @@ Chrome API'lerinden alınan bilginin kullanımı, Limited Use şartları dahil C
 
 ### Değişiklik ve iletişim
 
-Politika değişirse yukarıdaki tarih değişir. Sorular için proje deposunda konu açın: https://github.com/ofgworks/live-subtitles-anywhere/issues. İletişim e-postası: gulecomerfarukk@gmail.com.
+Politika değişirse yukarıdaki tarih değişir. Sorular için proje deposunda konu açın: https://github.com/ofgworks/live-subtitles-anywhere/issues. İletişim e-postası: omerfgulec00@gmail.com.
 
 ---
 
