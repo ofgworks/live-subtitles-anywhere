@@ -1,3 +1,4 @@
+import "@fontsource-variable/space-grotesk";
 import { browser } from "wxt/browser";
 import { LIVE_DEFAULTS, getLearn } from "@/lib/settings";
 import type { ChunkAsrEngine } from "@/lib/asr/types";

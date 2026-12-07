@@ -153,7 +153,7 @@ export function addDragGrip(
   grip.title = overlayMessage("subtitleDrag", "Move subtitles up or down");
   grip.setAttribute("aria-label", grip.title);
   grip.style.cssText = "position:absolute; inset-block-start:50%; inset-inline-end:0; transform:translate(50%,-50%);"
-    + "padding:0 4px; border:1px solid #fff6; border-radius:4px; background:#171b24; color:#fff;"
+    + "padding:0 4px; border:1px solid #333634; border-radius:5px; background:#171818; color:#f1f1ee;"
     + "font:16px/20px system-ui; cursor:ns-resize; touch-action:none; pointer-events:auto;";
   box.append(grip);
   let drag: { pointer: number; y: number; position: number; height: number } | null = null;

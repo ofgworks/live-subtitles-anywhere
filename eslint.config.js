@@ -3,7 +3,7 @@ import js from "@eslint/js";
 import tseslint from "typescript-eslint";
 
 export default tseslint.config(
-  { ignores: [".output/", ".wxt/", "node_modules/", "e2e/.ext/", "e2e/out/", "public/ort/"] },
+  { ignores: [".output/", ".wxt/", "node_modules/", "e2e/.ext/", "e2e/out/", "public/ort/", "store/images/_tools/"] },
   js.configs.recommended,
   ...tseslint.configs.recommended,
   {

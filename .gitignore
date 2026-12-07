@@ -27,3 +27,6 @@ e2e/SONUC.md
 e2e/SONUC-gecmis.md
 .orkestra/
 e2e/.cert/
+
+# Store image generation helpers (local only)
+store/images/_tools/

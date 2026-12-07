@@ -2,7 +2,7 @@
   "name": "live-subtitles-anywhere",
   "description": "Subtitles and translations for any video on the web: free, private, on-device (Whisper), with hover-to-translate for language learners.",
   "private": true,
-  "version": "2.0.0",
+  "version": "2.1.0",
   "type": "module",
   "license": "MIT",
   "author": "Ömer Faruk Güleç (https://github.com/ofgworks)",
@@ -33,6 +33,7 @@
     "wxt": "^0.21.4"
   },
   "dependencies": {
+    "@fontsource-variable/space-grotesk": "^5.3.1",
     "@huggingface/transformers": "^3.8.1"
   }
 }

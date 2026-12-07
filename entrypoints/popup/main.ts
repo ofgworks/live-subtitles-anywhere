@@ -1,3 +1,4 @@
+import "@fontsource-variable/space-grotesk";
 import { browser, type Browser } from "wxt/browser";
 import * as STYLE from "@/lib/style";
 import type { Edge, StyleSettings } from "@/lib/style";

@@ -8,7 +8,7 @@
 
 ![License: MIT](https://img.shields.io/badge/license-MIT-lightgrey)
 ![Chrome Manifest V3](https://img.shields.io/badge/Chrome-Manifest%20V3-4f7cff)
-![Version 2.0.0](https://img.shields.io/badge/version-2.0.0-2ea44f)
+![Latest release](https://img.shields.io/github/v/release/ofgworks/live-subtitles-anywhere?color=0a7c66)
 
 <img src="docs/screenshots/popup-en.png" height="420" alt="The extension popup"> &nbsp; <img src="docs/screenshots/welcome-en.png" height="420" alt="The welcome page">
 
@@ -88,7 +88,7 @@ Requires a desktop Chromium browser, **Chrome 138 or newer** (Edge and Brave wor
 **1. Chrome Web Store** — coming soon.
 
 **2. Download a release (no build needed)**
-1. Download `live-subtitles-anywhere-2.0.0-chrome.zip` from the
+1. Download `live-subtitles-anywhere-<version>-chrome.zip` from the
    [latest release](https://github.com/ofgworks/live-subtitles-anywhere/releases/latest).
 2. Unzip it to a **permanent folder** (Chrome loads the extension from there, so don't delete it afterwards).
 3. Open `chrome://extensions`, turn on **Developer mode**, click **Load unpacked** and choose the unzipped folder.

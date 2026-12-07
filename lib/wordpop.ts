@@ -189,13 +189,14 @@ export function createWordPop(box: HTMLElement, getVideo: () => HTMLVideoElement
     const bubble = document.createElement("div");
     bubble.style.cssText = "position:absolute; z-index:2; pointer-events:auto; overscroll-behavior:contain; overflow:auto;"
       + "width:max-content; max-width:min(290px, calc(100vw - 8px)); max-height:calc(100vh - 8px); box-sizing:border-box;"
-      + "padding:9px 12px; border:1px solid #545e71; border-radius:8px; background:#171b24;"
-      + "color:#fff; font:14px/1.4 system-ui,sans-serif; overflow-wrap:anywhere;"
-      + "box-shadow:0 4px 18px #0008; text-align:start;";
+      + "padding:10px 12px; border:1px solid #dcdcd6; border-radius:8px; background:#fff;"
+      + "color:#111; font:14px/1.4 \"Space Grotesk Variable\",\"Space Grotesk\",system-ui,sans-serif; overflow-wrap:anywhere;"
+      + "box-shadow:0 10px 30px #0000004d; text-align:start;";
     const addText = (text: string, bold = false) => {
       const el = document.createElement("div");
       el.dir = "auto";
       if (bold) el.style.fontWeight = "700";
+      else el.style.color = "#6a6a66";
       el.textContent = text;
       bubble.append(el);
       return el;
@@ -225,13 +226,15 @@ export function createWordPop(box: HTMLElement, getVideo: () => HTMLVideoElement
     const save = document.createElement("button");
     save.type = "button";
     save.textContent = overlayMessage("wordSave", "Save ★");
-    save.style.cssText = "display:block; margin-top:6px; padding:3px 8px; border:0; border-radius:4px;"
-      + "color:#fff; background:#365dbd; cursor:pointer; font:600 12px/1.5 system-ui,sans-serif;";
+    save.style.cssText = "display:block; margin-top:6px; padding:5px 10px; border:0; border-radius:5px;"
+      + "color:#fff; background:#111; cursor:pointer; font:700 12px/1.5 \"Space Grotesk Variable\",\"Space Grotesk\",system-ui,sans-serif;";
     save.addEventListener("click", async () => {
       save.disabled = true;
       try {
         await addVocab({ word, translation: result.translation, lang: languages.target, context, url, time, added: Date.now() });
         save.textContent = overlayMessage("wordSaved", "Saved ✓");
+        save.style.background = "#0a7c66";
+        save.style.color = "#fff";
       } catch {
         save.textContent = overlayMessage("wordSaveFailed", "Try again");
         save.disabled = false;
@@ -344,6 +347,9 @@ export function createWordPop(box: HTMLElement, getVideo: () => HTMLVideoElement
         if (!isWord) { span.append(part); continue; }
         const word = document.createElement("span");
         word.style.cursor = "help";
+        word.style.borderRadius = "3px";
+        word.addEventListener("pointerenter", () => { word.style.background = "#19d3a7"; word.style.color = "#00261d"; });
+        word.addEventListener("pointerleave", () => { word.style.background = ""; word.style.color = ""; });
         word.textContent = part;
         words.add(word);
         span.append(word);
