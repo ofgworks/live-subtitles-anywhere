@@ -1,0 +1,640 @@
+{
+  "extName": {
+    "message": "Live Subtitles Anywhere"
+  },
+  "extDescription": {
+    "message": "Use site captions, transcribe video on your device, or load subtitle files. Translate subtitles and save new words."
+  },
+  "actionTitle": {
+    "message": "Open Live Subtitles Anywhere"
+  },
+  "cmdToggleLive": {
+    "message": "Start / stop live subtitles in this tab"
+  },
+  "locale": {
+    "message": "en"
+  },
+  "modeBoth": {
+    "message": "Both languages"
+  },
+  "modeOriginal": {
+    "message": "Original only"
+  },
+  "modeTranslated": {
+    "message": "Translation only"
+  },
+  "subsShown": {
+    "message": "Subtitles shown"
+  },
+  "subsHidden": {
+    "message": "Subtitles hidden"
+  },
+  "wordSave": {
+    "message": "Save ★"
+  },
+  "wordSaved": {
+    "message": "Saved ✓"
+  },
+  "wordTranslating": {
+    "message": "Translating…"
+  },
+  "wordFailed": {
+    "message": "Couldn’t translate this word."
+  },
+  "wordSaveFailed": {
+    "message": "Couldn’t save. Try again."
+  },
+  "subtitleDrag": {
+    "message": "Move subtitles up or down"
+  },
+  "liveMutedChip": {
+    "message": "Sound off · subtitles on · click for sound"
+  },
+  "translationFailed": {
+    "message": "Translation unavailable"
+  },
+  "sourceHeading": {
+    "message": "Source"
+  },
+  "siteCaptions": {
+    "message": "Site captions"
+  },
+  "siteAutoUse": {
+    "message": "Use site captions when available"
+  },
+  "youtubeAutoUse": {
+    "message": "Load YouTube captions automatically"
+  },
+  "trackPick": {
+    "message": "Choose a caption track…"
+  },
+  "trackAuto": {
+    "message": "$VALUE1$ (automatic)",
+    "placeholders": {
+      "value1": {
+        "content": "$1"
+      }
+    }
+  },
+  "trackFailed": {
+    "message": "Couldn’t load this caption track. Try another track or choose a different source."
+  },
+  "liveSource": {
+    "message": "Live transcription"
+  },
+  "fileSource": {
+    "message": "Load a file"
+  },
+  "startLive": {
+    "message": "Start subtitles on this tab"
+  },
+  "stopLive": {
+    "message": "Stop subtitles"
+  },
+  "moveLive": {
+    "message": "Move subtitles to this tab"
+  },
+  "liveMute": {
+    "message": "Mute the video while keeping subtitles on"
+  },
+  "liveMuteHint": {
+    "message": "You can also lower the volume in the video player."
+  },
+  "languageHeading": {
+    "message": "Language"
+  },
+  "sourceLang": {
+    "message": "Video language"
+  },
+  "targetLang": {
+    "message": "Translation language"
+  },
+  "detectAuto": {
+    "message": "Detect automatically"
+  },
+  "noTranslation": {
+    "message": "No translation"
+  },
+  "displayHeading": {
+    "message": "Display"
+  },
+  "displayHint": {
+    "message": "Switch modes on the video page with Alt+Shift+D."
+  },
+  "engineHeading": {
+    "message": "Speech engine"
+  },
+  "providerLocal": {
+    "message": "Local (free, no key)"
+  },
+  "providerBrowser": {
+    "message": "Chrome speech recognition (free)"
+  },
+  "providerGroq": {
+    "message": "Groq (free API key)"
+  },
+  "providerOpenAi": {
+    "message": "OpenAI (paid)"
+  },
+  "apiKey": {
+    "message": "API key"
+  },
+  "apiKeyPlaceholder": {
+    "message": "Paste your API key"
+  },
+  "groqKeyLink": {
+    "message": "Get a free Groq key"
+  },
+  "openAiKeyLink": {
+    "message": "Get an OpenAI key"
+  },
+  "modelSize": {
+    "message": "Local model size"
+  },
+  "modelTiny": {
+    "message": "tiny"
+  },
+  "modelBase": {
+    "message": "base (recommended)"
+  },
+  "modelSmall": {
+    "message": "small"
+  },
+  "modelDownloading": {
+    "message": "Downloading speech model…"
+  },
+  "modelProgress": {
+    "message": "Downloading speech model… $VALUE1$",
+    "placeholders": {
+      "value1": {
+        "content": "$1"
+      }
+    }
+  },
+  "modelReady": {
+    "message": "Speech model ready."
+  },
+  "modelFailed": {
+    "message": "Couldn’t prepare the speech model. Check your connection and try again."
+  },
+  "translatorHeading": {
+    "message": "Translator"
+  },
+  "translatorAuto": {
+    "message": "Automatic (recommended)"
+  },
+  "translatorBrowser": {
+    "message": "On-device"
+  },
+  "translatorGoogle": {
+    "message": "Google"
+  },
+  "translatorLlm": {
+    "message": "AI"
+  },
+  "translatorLlmHint": {
+    "message": "AI translation uses a Groq or OpenAI API key."
+  },
+  "downloadPack": {
+    "message": "Download on-device language pack"
+  },
+  "packPairHint": {
+    "message": "Choose a specific video language and a different translation language to download a pack."
+  },
+  "packDownloading": {
+    "message": "Downloading language pack…"
+  },
+  "packProgress": {
+    "message": "Downloading language pack… $VALUE1$",
+    "placeholders": {
+      "value1": {
+        "content": "$1"
+      }
+    }
+  },
+  "packReady": {
+    "message": "On-device language pack ready."
+  },
+  "packFailed": {
+    "message": "This language pack couldn’t be downloaded. Check that Chrome supports the selected pair and try again."
+  },
+  "learnHeading": {
+    "message": "Learning"
+  },
+  "hoverTranslate": {
+    "message": "Translate words on hover"
+  },
+  "hoverHint": {
+    "message": "Hover over a word or select a phrase to look it up and save it."
+  },
+  "hoverPause": {
+    "message": "Pause while hovering over subtitles"
+  },
+  "vocabHeading": {
+    "message": "Vocabulary"
+  },
+  "vocabList": {
+    "message": "Most recently saved words"
+  },
+  "vocabEmpty": {
+    "message": "No saved words yet."
+  },
+  "vocabExport": {
+    "message": "Download CSV"
+  },
+  "vocabClear": {
+    "message": "Clear all"
+  },
+  "vocabClearConfirm": {
+    "message": "Delete all saved words from your vocabulary?"
+  },
+  "cancel": {
+    "message": "Cancel"
+  },
+  "vocabDelete": {
+    "message": "Delete"
+  },
+  "vocabDeleteWord": {
+    "message": "Delete $VALUE1$",
+    "placeholders": {
+      "value1": {
+        "content": "$1"
+      }
+    }
+  },
+  "vocabDeleteFailed": {
+    "message": "Couldn’t delete the saved words."
+  },
+  "vocabExportFailed": {
+    "message": "Couldn’t download the vocabulary."
+  },
+  "csvWord": {
+    "message": "word"
+  },
+  "csvTranslation": {
+    "message": "translation"
+  },
+  "csvContext": {
+    "message": "context"
+  },
+  "fileChoose": {
+    "message": "Choose subtitle file…"
+  },
+  "fileDrop": {
+    "message": "You can also drop a subtitle file onto the video."
+  },
+  "fileRemove": {
+    "message": "Remove"
+  },
+  "fileRemoveTitle": {
+    "message": "Remove subtitles from this tab"
+  },
+  "fileDetails": {
+    "message": "$VALUE1$ ($VALUE2$ lines)",
+    "placeholders": {
+      "value1": {
+        "content": "$1"
+      },
+      "value2": {
+        "content": "$2"
+      }
+    }
+  },
+  "delay": {
+    "message": "Delay"
+  },
+  "delayHint": {
+    "message": "G earlier · H later · Shift = 1 s"
+  },
+  "fileDelayOriginal": {
+    "message": "Original timing (0.0 s)"
+  },
+  "fileDelayLater": {
+    "message": "Subtitles delayed by $VALUE1$ s",
+    "placeholders": {
+      "value1": {
+        "content": "$1"
+      }
+    }
+  },
+  "fileDelayEarlier": {
+    "message": "Subtitles moved $VALUE1$ s earlier",
+    "placeholders": {
+      "value1": {
+        "content": "$1"
+      }
+    }
+  },
+  "subfileLoadFailed": {
+    "message": "Couldn’t load subtitles."
+  },
+  "delayReset": {
+    "message": "Reset delay"
+  },
+  "syncHint": {
+    "message": "Pick a line, then sync when you hear it."
+  },
+  "syncPrev": {
+    "message": "Previous line"
+  },
+  "syncNext": {
+    "message": "Next line"
+  },
+  "syncNow": {
+    "message": "Sync this line now"
+  },
+  "fileHide": {
+    "message": "Hide subtitles"
+  },
+  "fileEncoding": {
+    "message": "Text encoding"
+  },
+  "fileEncodingHint": {
+    "message": "Change if letters look broken."
+  },
+  "encodingAuto": {
+    "message": "Automatic"
+  },
+  "encodingArabic": {
+    "message": "Arabic ($VALUE1$)",
+    "placeholders": {
+      "value1": {
+        "content": "$1"
+      }
+    }
+  },
+  "encodingWestern": {
+    "message": "Western ($VALUE1$)",
+    "placeholders": {
+      "value1": {
+        "content": "$1"
+      }
+    }
+  },
+  "encodingCentralEuropean": {
+    "message": "Central European ($VALUE1$)",
+    "placeholders": {
+      "value1": {
+        "content": "$1"
+      }
+    }
+  },
+  "encodingCyrillic": {
+    "message": "Cyrillic ($VALUE1$)",
+    "placeholders": {
+      "value1": {
+        "content": "$1"
+      }
+    }
+  },
+  "encodingGreek": {
+    "message": "Greek ($VALUE1$)",
+    "placeholders": {
+      "value1": {
+        "content": "$1"
+      }
+    }
+  },
+  "encodingTurkish": {
+    "message": "Turkish ($VALUE1$)",
+    "placeholders": {
+      "value1": {
+        "content": "$1"
+      }
+    }
+  },
+  "encodingHebrew": {
+    "message": "Hebrew ($VALUE1$)",
+    "placeholders": {
+      "value1": {
+        "content": "$1"
+      }
+    }
+  },
+  "encodingChineseSimplified": {
+    "message": "Simplified Chinese ($VALUE1$)",
+    "placeholders": {
+      "value1": {
+        "content": "$1"
+      }
+    }
+  },
+  "encodingChineseTraditional": {
+    "message": "Traditional Chinese ($VALUE1$)",
+    "placeholders": {
+      "value1": {
+        "content": "$1"
+      }
+    }
+  },
+  "encodingJapanese": {
+    "message": "Japanese ($VALUE1$)",
+    "placeholders": {
+      "value1": {
+        "content": "$1"
+      }
+    }
+  },
+  "encodingKorean": {
+    "message": "Korean ($VALUE1$)",
+    "placeholders": {
+      "value1": {
+        "content": "$1"
+      }
+    }
+  },
+  "stopped": {
+    "message": "Stopped."
+  },
+  "missingKey": {
+    "message": "Enter an API key for the selected engine."
+  },
+  "openVideo": {
+    "message": "Open a web page with a video first."
+  },
+  "starting": {
+    "message": "Starting…"
+  },
+  "listening": {
+    "message": "Listening. Play the video to generate subtitles."
+  },
+  "captureDenied": {
+    "message": "Close this popup, click the extension icon on the video tab, then start again."
+  },
+  "captureInUse": {
+    "message": "Another app or extension is capturing this tab. Stop that capture and try again."
+  },
+  "captureFailed": {
+    "message": "Couldn’t start live subtitles on this tab."
+  },
+  "stopFailed": {
+    "message": "Couldn’t stop live subtitles."
+  },
+  "invalidFile": {
+    "message": "Choose a supported subtitle file (.srt, .vtt, .ass, .ssa or .txt)."
+  },
+  "fileLoading": {
+    "message": "Loading subtitles…"
+  },
+  "fileLoaded": {
+    "message": "Subtitles loaded. Play the video to see them."
+  },
+  "fileFailed": {
+    "message": "Couldn’t load the subtitle file."
+  },
+  "fileNoCues": {
+    "message": "No subtitle lines found in this file."
+  },
+  "fileBadEncoding": {
+    "message": "This encoding couldn’t read the file. Try another one."
+  },
+  "fileUpdateFailed": {
+    "message": "Couldn’t update subtitles on this tab."
+  },
+  "missingVideo": {
+    "message": "No video found yet. Start playback on this page."
+  },
+  "settingsFailed": {
+    "message": "Couldn’t read or save the extension settings."
+  },
+  "styleHeading": {
+    "message": "Subtitle style"
+  },
+  "styleLive": {
+    "message": "Live subtitles"
+  },
+  "styleFile": {
+    "message": "Site and file subtitles"
+  },
+  "styleSize": {
+    "message": "Size"
+  },
+  "stylePosition": {
+    "message": "Height from bottom"
+  },
+  "styleWidth": {
+    "message": "Maximum line width"
+  },
+  "styleTextColor": {
+    "message": "Text color"
+  },
+  "styleBackground": {
+    "message": "Background"
+  },
+  "styleOriginalColor": {
+    "message": "Original line"
+  },
+  "styleSwatch": {
+    "message": "Set text color to $VALUE1$",
+    "placeholders": {
+      "value1": {
+        "content": "$1"
+      }
+    }
+  },
+  "styleOpacity": {
+    "message": "Background opacity"
+  },
+  "styleFont": {
+    "message": "Font"
+  },
+  "styleFontSystem": {
+    "message": "System default"
+  },
+  "styleFontArabic": {
+    "message": "Arabic (Naskh)"
+  },
+  "styleFontMono": {
+    "message": "Monospace"
+  },
+  "styleEdge": {
+    "message": "Text edge"
+  },
+  "styleEdgeNone": {
+    "message": "None"
+  },
+  "styleEdgeShadow": {
+    "message": "Shadow"
+  },
+  "styleEdgeOutline": {
+    "message": "Outline"
+  },
+  "styleEdgeBoth": {
+    "message": "Outline and shadow"
+  },
+  "styleBold": {
+    "message": "Bold text"
+  },
+  "styleClassic": {
+    "message": "Classic"
+  },
+  "styleYellow": {
+    "message": "Yellow"
+  },
+  "styleClean": {
+    "message": "No box"
+  },
+  "styleLarge": {
+    "message": "Large"
+  },
+  "styleReset": {
+    "message": "Reset"
+  },
+  "previewOriginal": {
+    "message": "Original line appears here"
+  },
+  "previewLive": {
+    "message": "This is how live subtitles look"
+  },
+  "previewFile": {
+    "message": "This is how file subtitles look"
+  },
+  "welcomeTitle": {
+    "message": "Set up your subtitles"
+  },
+  "welcomeIntro": {
+    "message": "Choose your languages, then open a video and use the extension from the toolbar."
+  },
+  "welcomeDefaults": {
+    "message": "Subtitle preferences"
+  },
+  "welcomeSteps": {
+    "message": "Get started in three steps"
+  },
+  "welcomeStep1": {
+    "message": "Open a video. To keep the extension handy, pin it from Chrome’s Extensions menu."
+  },
+  "welcomeStep2": {
+    "message": "Open the extension. Pick a site caption track if available, start live transcription, or load a subtitle file."
+  },
+  "welcomeStep3": {
+    "message": "Play the video. Change the display in the extension, or hover over a word to see its meaning and save it."
+  },
+  "welcomeShortcuts": {
+    "message": "Keyboard shortcuts"
+  },
+  "shortcutDisplay": {
+    "message": "Change display mode"
+  },
+  "shortcutVisibility": {
+    "message": "Show or hide subtitles"
+  },
+  "shortcutLive": {
+    "message": "Start or stop live subtitles"
+  },
+  "shortcutDelay": {
+    "message": "Move subtitles earlier or later"
+  },
+  "welcomeFree": {
+    "message": "How it stays free"
+  },
+  "welcomeFreeBody": {
+    "message": "Site captions and subtitle files are free to use. Local speech recognition runs on your device after a one-time model download, with no account or API key. Automatic translation uses Chrome when available and Google otherwise. Cloud speech engines are optional."
+  },
+  "welcomeDownload": {
+    "message": "Download local model now"
+  },
+  "welcomeDownloadHint": {
+    "message": "You can download it now or wait until you first start live subtitles."
+  }
+}

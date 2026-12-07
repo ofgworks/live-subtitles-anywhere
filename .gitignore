@@ -19,3 +19,11 @@ Thumbs.db
 
 # Logs
 *.log
+
+# E2E artifacts (local runs)
+e2e/.ext/
+e2e/out/
+e2e/SONUC.md
+e2e/SONUC-gecmis.md
+.orkestra/
+e2e/.cert/

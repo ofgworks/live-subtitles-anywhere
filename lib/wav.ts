@@ -2,13 +2,19 @@
 
 export const WAV_RATE = 16000;
 
-// Averages the samples that fall into each output sample (a simple low-pass, fine for speech)
+// Averages source samples when reducing the rate and interpolates when increasing it.
 export function downsample(input: Float32Array, fromRate: number, toRate = WAV_RATE): Float32Array {
   if (fromRate === toRate) return input;
   const ratio = fromRate / toRate;
   const out = new Float32Array(Math.floor(input.length / ratio));
   for (let i = 0; i < out.length; i++) {
     const from = Math.floor(i * ratio), to = Math.min(input.length, Math.floor((i + 1) * ratio));
+    if (ratio < 1) {
+      const first = input[from]!;
+      const next = input[Math.min(from + 1, input.length - 1)]!;
+      out[i] = first + (next - first) * (i * ratio - from);
+      continue;
+    }
     let sum = 0;
     for (let j = from; j < to; j++) sum += input[j]!;
     out[i] = to > from ? sum / (to - from) : 0;

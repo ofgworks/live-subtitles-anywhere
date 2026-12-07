@@ -1,0 +1,640 @@
+{
+  "extName": {
+    "message": "Her Yerde Canlı Altyazı"
+  },
+  "extDescription": {
+    "message": "Site altyazılarını kullanın veya dosya yükleyin. Sesi cihazınızda yazıya çevirin, altyazıları çevirin ve kelimeleri kaydedin."
+  },
+  "actionTitle": {
+    "message": "Her Yerde Canlı Altyazı’yı aç"
+  },
+  "cmdToggleLive": {
+    "message": "Bu sekmede canlı altyazıyı başlat / durdur"
+  },
+  "locale": {
+    "message": "tr"
+  },
+  "modeBoth": {
+    "message": "İkisi birlikte"
+  },
+  "modeOriginal": {
+    "message": "Yalnız orijinal"
+  },
+  "modeTranslated": {
+    "message": "Yalnız çeviri"
+  },
+  "subsShown": {
+    "message": "Altyazılar gösteriliyor"
+  },
+  "subsHidden": {
+    "message": "Altyazılar gizlendi"
+  },
+  "wordSave": {
+    "message": "Kaydet ★"
+  },
+  "wordSaved": {
+    "message": "Kaydedildi ✓"
+  },
+  "wordTranslating": {
+    "message": "Çevriliyor…"
+  },
+  "wordFailed": {
+    "message": "Kelime çevrilemedi."
+  },
+  "wordSaveFailed": {
+    "message": "Kaydedilemedi. Yeniden deneyin."
+  },
+  "subtitleDrag": {
+    "message": "Altyazıyı yukarı veya aşağı taşı"
+  },
+  "liveMutedChip": {
+    "message": "Ses kapalı · altyazı açık · ses için tıklayın"
+  },
+  "translationFailed": {
+    "message": "Çeviri alınamadı"
+  },
+  "sourceHeading": {
+    "message": "Kaynak"
+  },
+  "siteCaptions": {
+    "message": "Sitenin altyazısı"
+  },
+  "siteAutoUse": {
+    "message": "Varsa sitenin altyazısını kullan"
+  },
+  "youtubeAutoUse": {
+    "message": "YouTube altyazılarını otomatik yükle"
+  },
+  "trackPick": {
+    "message": "Altyazı parçası seçin…"
+  },
+  "trackAuto": {
+    "message": "$VALUE1$ (otomatik)",
+    "placeholders": {
+      "value1": {
+        "content": "$1"
+      }
+    }
+  },
+  "trackFailed": {
+    "message": "Bu altyazı yüklenemedi. Başka bir parça ya da kaynak seçin."
+  },
+  "liveSource": {
+    "message": "Canlı (sesi yazıya çevir)"
+  },
+  "fileSource": {
+    "message": "Dosya yükle"
+  },
+  "startLive": {
+    "message": "Bu sekmede altyazıyı başlat"
+  },
+  "stopLive": {
+    "message": "Altyazıyı durdur"
+  },
+  "moveLive": {
+    "message": "Altyazıyı bu sekmeye taşı"
+  },
+  "liveMute": {
+    "message": "Altyazı devam ederken videonun sesini kapat"
+  },
+  "liveMuteHint": {
+    "message": "Sesi video oynatıcısından da kısabilirsiniz."
+  },
+  "languageHeading": {
+    "message": "Dil"
+  },
+  "sourceLang": {
+    "message": "Videonun dili"
+  },
+  "targetLang": {
+    "message": "Çeviri dili"
+  },
+  "detectAuto": {
+    "message": "Otomatik algıla"
+  },
+  "noTranslation": {
+    "message": "Çeviri yok"
+  },
+  "displayHeading": {
+    "message": "Görünüm"
+  },
+  "displayHint": {
+    "message": "Video sayfasında Alt+Shift+D ile görünümü değiştirin."
+  },
+  "engineHeading": {
+    "message": "Motor"
+  },
+  "providerLocal": {
+    "message": "Yerel (ücretsiz, anahtarsız)"
+  },
+  "providerBrowser": {
+    "message": "Chrome konuşma tanıma (ücretsiz)"
+  },
+  "providerGroq": {
+    "message": "Groq (ücretsiz anahtar)"
+  },
+  "providerOpenAi": {
+    "message": "OpenAI (ücretli)"
+  },
+  "apiKey": {
+    "message": "API anahtarı"
+  },
+  "apiKeyPlaceholder": {
+    "message": "API anahtarınızı yapıştırın"
+  },
+  "groqKeyLink": {
+    "message": "Ücretsiz Groq anahtarı alın"
+  },
+  "openAiKeyLink": {
+    "message": "OpenAI anahtarı alın"
+  },
+  "modelSize": {
+    "message": "Yerel model boyutu"
+  },
+  "modelTiny": {
+    "message": "tiny"
+  },
+  "modelBase": {
+    "message": "base (önerilen)"
+  },
+  "modelSmall": {
+    "message": "small"
+  },
+  "modelDownloading": {
+    "message": "Konuşma modeli indiriliyor…"
+  },
+  "modelProgress": {
+    "message": "Konuşma modeli indiriliyor… $VALUE1$",
+    "placeholders": {
+      "value1": {
+        "content": "$1"
+      }
+    }
+  },
+  "modelReady": {
+    "message": "Konuşma modeli hazır."
+  },
+  "modelFailed": {
+    "message": "Konuşma modeli hazırlanamadı. Bağlantınızı kontrol edip yeniden deneyin."
+  },
+  "translatorHeading": {
+    "message": "Çevirmen"
+  },
+  "translatorAuto": {
+    "message": "Otomatik (önerilen)"
+  },
+  "translatorBrowser": {
+    "message": "Cihaz içi"
+  },
+  "translatorGoogle": {
+    "message": "Google"
+  },
+  "translatorLlm": {
+    "message": "Yapay zekâ"
+  },
+  "translatorLlmHint": {
+    "message": "Yapay zekâ çevirisi Groq veya OpenAI API anahtarı kullanır."
+  },
+  "downloadPack": {
+    "message": "Cihaz içi dil paketini indir"
+  },
+  "packPairHint": {
+    "message": "Paket indirmek için videonun dilini ve ondan farklı bir çeviri dili seçin."
+  },
+  "packDownloading": {
+    "message": "Dil paketi indiriliyor…"
+  },
+  "packProgress": {
+    "message": "Dil paketi indiriliyor… $VALUE1$",
+    "placeholders": {
+      "value1": {
+        "content": "$1"
+      }
+    }
+  },
+  "packReady": {
+    "message": "Cihaz içi dil paketi hazır."
+  },
+  "packFailed": {
+    "message": "Dil paketi indirilemedi. Chrome’un seçili dil çiftini desteklediğini kontrol edip yeniden deneyin."
+  },
+  "learnHeading": {
+    "message": "Öğrenme"
+  },
+  "hoverTranslate": {
+    "message": "Üstüne gelince kelimeyi çevir"
+  },
+  "hoverHint": {
+    "message": "Bir kelimenin üzerine gelin veya bir ifadeyi seçin. Anlamına bakıp kaydedebilirsiniz."
+  },
+  "hoverPause": {
+    "message": "Altyazının üstüne gelince videoyu durdur"
+  },
+  "vocabHeading": {
+    "message": "Kelime defteri"
+  },
+  "vocabList": {
+    "message": "Son kaydedilen kelimeler"
+  },
+  "vocabEmpty": {
+    "message": "Henüz kaydedilen kelime yok."
+  },
+  "vocabExport": {
+    "message": "CSV indir"
+  },
+  "vocabClear": {
+    "message": "Tümünü sil"
+  },
+  "vocabClearConfirm": {
+    "message": "Kelime defterindeki tüm kelimeler silinsin mi?"
+  },
+  "cancel": {
+    "message": "Vazgeç"
+  },
+  "vocabDelete": {
+    "message": "Sil"
+  },
+  "vocabDeleteWord": {
+    "message": "$VALUE1$ kelimesini sil",
+    "placeholders": {
+      "value1": {
+        "content": "$1"
+      }
+    }
+  },
+  "vocabDeleteFailed": {
+    "message": "Kayıtlı kelimeler silinemedi."
+  },
+  "vocabExportFailed": {
+    "message": "Kelime defteri indirilemedi."
+  },
+  "csvWord": {
+    "message": "kelime"
+  },
+  "csvTranslation": {
+    "message": "çeviri"
+  },
+  "csvContext": {
+    "message": "bağlam"
+  },
+  "fileChoose": {
+    "message": "Altyazı dosyası seçin…"
+  },
+  "fileDrop": {
+    "message": "Altyazı dosyasını videonun üzerine de bırakabilirsiniz."
+  },
+  "fileRemove": {
+    "message": "Kaldır"
+  },
+  "fileRemoveTitle": {
+    "message": "Altyazıyı bu sekmeden kaldır"
+  },
+  "fileDetails": {
+    "message": "$VALUE1$ ($VALUE2$ satır)",
+    "placeholders": {
+      "value1": {
+        "content": "$1"
+      },
+      "value2": {
+        "content": "$2"
+      }
+    }
+  },
+  "delay": {
+    "message": "Gecikme"
+  },
+  "delayHint": {
+    "message": "G erkene · H geçe · Shift = 1 sn"
+  },
+  "fileDelayOriginal": {
+    "message": "Orijinal zamanlama (0,0 sn)"
+  },
+  "fileDelayLater": {
+    "message": "Altyazı $VALUE1$ sn geciktirildi",
+    "placeholders": {
+      "value1": {
+        "content": "$1"
+      }
+    }
+  },
+  "fileDelayEarlier": {
+    "message": "Altyazı $VALUE1$ sn öne alındı",
+    "placeholders": {
+      "value1": {
+        "content": "$1"
+      }
+    }
+  },
+  "subfileLoadFailed": {
+    "message": "Altyazı yüklenemedi."
+  },
+  "delayReset": {
+    "message": "Gecikmeyi sıfırla"
+  },
+  "syncHint": {
+    "message": "Bir satır seçin ve duyduğunuz anda eşitleyin."
+  },
+  "syncPrev": {
+    "message": "Önceki satır"
+  },
+  "syncNext": {
+    "message": "Sonraki satır"
+  },
+  "syncNow": {
+    "message": "Bu satırı şimdi eşitle"
+  },
+  "fileHide": {
+    "message": "Altyazıyı gizle"
+  },
+  "fileEncoding": {
+    "message": "Metin kodlaması"
+  },
+  "fileEncodingHint": {
+    "message": "Harfler hatalı görünüyorsa değiştirin."
+  },
+  "encodingAuto": {
+    "message": "Otomatik"
+  },
+  "encodingArabic": {
+    "message": "Arapça ($VALUE1$)",
+    "placeholders": {
+      "value1": {
+        "content": "$1"
+      }
+    }
+  },
+  "encodingWestern": {
+    "message": "Batı Avrupa ($VALUE1$)",
+    "placeholders": {
+      "value1": {
+        "content": "$1"
+      }
+    }
+  },
+  "encodingCentralEuropean": {
+    "message": "Orta Avrupa ($VALUE1$)",
+    "placeholders": {
+      "value1": {
+        "content": "$1"
+      }
+    }
+  },
+  "encodingCyrillic": {
+    "message": "Kiril ($VALUE1$)",
+    "placeholders": {
+      "value1": {
+        "content": "$1"
+      }
+    }
+  },
+  "encodingGreek": {
+    "message": "Yunanca ($VALUE1$)",
+    "placeholders": {
+      "value1": {
+        "content": "$1"
+      }
+    }
+  },
+  "encodingTurkish": {
+    "message": "Türkçe ($VALUE1$)",
+    "placeholders": {
+      "value1": {
+        "content": "$1"
+      }
+    }
+  },
+  "encodingHebrew": {
+    "message": "İbranice ($VALUE1$)",
+    "placeholders": {
+      "value1": {
+        "content": "$1"
+      }
+    }
+  },
+  "encodingChineseSimplified": {
+    "message": "Basitleştirilmiş Çince ($VALUE1$)",
+    "placeholders": {
+      "value1": {
+        "content": "$1"
+      }
+    }
+  },
+  "encodingChineseTraditional": {
+    "message": "Geleneksel Çince ($VALUE1$)",
+    "placeholders": {
+      "value1": {
+        "content": "$1"
+      }
+    }
+  },
+  "encodingJapanese": {
+    "message": "Japonca ($VALUE1$)",
+    "placeholders": {
+      "value1": {
+        "content": "$1"
+      }
+    }
+  },
+  "encodingKorean": {
+    "message": "Korece ($VALUE1$)",
+    "placeholders": {
+      "value1": {
+        "content": "$1"
+      }
+    }
+  },
+  "stopped": {
+    "message": "Durduruldu."
+  },
+  "missingKey": {
+    "message": "Seçili motor için API anahtarını girin."
+  },
+  "openVideo": {
+    "message": "Önce video bulunan bir web sayfası açın."
+  },
+  "starting": {
+    "message": "Başlatılıyor…"
+  },
+  "listening": {
+    "message": "Dinleniyor. Altyazı üretmek için videoyu oynatın."
+  },
+  "captureDenied": {
+    "message": "Bu pencereyi kapatın, video sekmesinde eklenti simgesine tıklayıp yeniden başlatın."
+  },
+  "captureInUse": {
+    "message": "Başka bir uygulama veya eklenti bu sekmeyi kaydediyor. Kaydı durdurup yeniden deneyin."
+  },
+  "captureFailed": {
+    "message": "Bu sekmede canlı altyazı başlatılamadı."
+  },
+  "stopFailed": {
+    "message": "Canlı altyazı durdurulamadı."
+  },
+  "invalidFile": {
+    "message": "Desteklenen bir altyazı dosyası seçin (.srt, .vtt, .ass, .ssa veya .txt)."
+  },
+  "fileLoading": {
+    "message": "Altyazı yükleniyor…"
+  },
+  "fileLoaded": {
+    "message": "Altyazı yüklendi. Görmek için videoyu oynatın."
+  },
+  "fileFailed": {
+    "message": "Altyazı dosyası yüklenemedi."
+  },
+  "fileNoCues": {
+    "message": "Bu dosyada altyazı satırı bulunamadı."
+  },
+  "fileBadEncoding": {
+    "message": "Dosya bu kodlamayla okunamadı. Başka bir kodlama deneyin."
+  },
+  "fileUpdateFailed": {
+    "message": "Bu sekmedeki altyazı güncellenemedi."
+  },
+  "missingVideo": {
+    "message": "Henüz video bulunamadı. Bu sayfada videoyu oynatın."
+  },
+  "settingsFailed": {
+    "message": "Eklenti ayarları okunamadı veya kaydedilemedi."
+  },
+  "styleHeading": {
+    "message": "Altyazı stili"
+  },
+  "styleLive": {
+    "message": "Canlı altyazı"
+  },
+  "styleFile": {
+    "message": "Site ve dosya altyazısı"
+  },
+  "styleSize": {
+    "message": "Boyut"
+  },
+  "stylePosition": {
+    "message": "Alttan yükseklik"
+  },
+  "styleWidth": {
+    "message": "En fazla satır genişliği"
+  },
+  "styleTextColor": {
+    "message": "Metin rengi"
+  },
+  "styleBackground": {
+    "message": "Arka plan"
+  },
+  "styleOriginalColor": {
+    "message": "Orijinal satır"
+  },
+  "styleSwatch": {
+    "message": "Metin rengini $VALUE1$ olarak ayarla",
+    "placeholders": {
+      "value1": {
+        "content": "$1"
+      }
+    }
+  },
+  "styleOpacity": {
+    "message": "Arka plan opaklığı"
+  },
+  "styleFont": {
+    "message": "Yazı tipi"
+  },
+  "styleFontSystem": {
+    "message": "Sistem varsayılanı"
+  },
+  "styleFontArabic": {
+    "message": "Arapça (Nesih)"
+  },
+  "styleFontMono": {
+    "message": "Eş aralıklı"
+  },
+  "styleEdge": {
+    "message": "Metin kenarı"
+  },
+  "styleEdgeNone": {
+    "message": "Yok"
+  },
+  "styleEdgeShadow": {
+    "message": "Gölge"
+  },
+  "styleEdgeOutline": {
+    "message": "Dış çizgi"
+  },
+  "styleEdgeBoth": {
+    "message": "Dış çizgi ve gölge"
+  },
+  "styleBold": {
+    "message": "Kalın metin"
+  },
+  "styleClassic": {
+    "message": "Klasik"
+  },
+  "styleYellow": {
+    "message": "Sarı"
+  },
+  "styleClean": {
+    "message": "Kutusu yok"
+  },
+  "styleLarge": {
+    "message": "Büyük"
+  },
+  "styleReset": {
+    "message": "Sıfırla"
+  },
+  "previewOriginal": {
+    "message": "Orijinal satır burada görünür"
+  },
+  "previewLive": {
+    "message": "Canlı altyazı böyle görünür"
+  },
+  "previewFile": {
+    "message": "Dosya altyazısı böyle görünür"
+  },
+  "welcomeTitle": {
+    "message": "Altyazınızı ayarlayın"
+  },
+  "welcomeIntro": {
+    "message": "Dillerinizi seçin, bir video açın ve araç çubuğundaki eklenti simgesine tıklayın."
+  },
+  "welcomeDefaults": {
+    "message": "Altyazı tercihleri"
+  },
+  "welcomeSteps": {
+    "message": "Üç adımda başlayın"
+  },
+  "welcomeStep1": {
+    "message": "Bir video açın. Eklentiyi elinizin altında tutmak için Chrome’un Uzantılar menüsünden sabitleyin."
+  },
+  "welcomeStep2": {
+    "message": "Eklentiyi açın. Varsa sitenin altyazısını seçin, canlı altyazıyı başlatın veya bir altyazı dosyası yükleyin."
+  },
+  "welcomeStep3": {
+    "message": "Videoyu oynatın. Görünümü eklentiden değiştirin veya bir kelimenin üzerine gelerek anlamına bakıp kaydedin."
+  },
+  "welcomeShortcuts": {
+    "message": "Klavye kısayolları"
+  },
+  "shortcutDisplay": {
+    "message": "Görünümü değiştir"
+  },
+  "shortcutVisibility": {
+    "message": "Altyazıyı göster veya gizle"
+  },
+  "shortcutLive": {
+    "message": "Canlı altyazıyı başlat veya durdur"
+  },
+  "shortcutDelay": {
+    "message": "Altyazıyı erkene ya da geçe al"
+  },
+  "welcomeFree": {
+    "message": "Neden ücretsiz?"
+  },
+  "welcomeFreeBody": {
+    "message": "Sitenin altyazısı ve altyazı dosyaları ücretsiz kullanılabilir. Yerel konuşma tanıma, model bir kez indirildikten sonra cihazınızda çalışır ve hesap ya da API anahtarı istemez. Otomatik çeviri varsa Chrome’u, yoksa Google’ı kullanır. Bulut motorları isteğe bağlıdır."
+  },
+  "welcomeDownload": {
+    "message": "Yerel modeli şimdi indir"
+  },
+  "welcomeDownloadHint": {
+    "message": "Modeli şimdi indirebilir veya canlı altyazıyı ilk kez başlatana kadar bekleyebilirsiniz."
+  }
+}

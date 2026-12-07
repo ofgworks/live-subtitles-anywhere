@@ -1,23 +1,38 @@
 {
   "name": "live-subtitles-anywhere",
-  "description": "Subtitles for any video on any website: live AI subtitles or your own subtitle file.",
+  "description": "Subtitles and translations for any video on the web: free, private, on-device (Whisper), with hover-to-translate for language learners.",
   "private": true,
-  "version": "1.3.0",
+  "version": "2.0.0",
   "type": "module",
   "license": "MIT",
+  "author": "Ömer Faruk Güleç (https://github.com/ofgworks)",
+  "homepage": "https://github.com/ofgworks/live-subtitles-anywhere#readme",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/ofgworks/live-subtitles-anywhere.git"
+  },
+  "bugs": {
+    "url": "https://github.com/ofgworks/live-subtitles-anywhere/issues"
+  },
   "scripts": {
     "dev": "wxt",
     "build": "wxt build",
     "zip": "wxt zip",
     "typecheck": "tsc --noEmit",
+    "test": "vitest run",
     "lint": "eslint .",
     "postinstall": "wxt prepare"
   },
   "devDependencies": {
     "@eslint/js": "^10.0.1",
     "eslint": "^10.11.0",
+    "puppeteer": "^24.43.1",
     "typescript": "~5.9",
     "typescript-eslint": "^8.70.1",
+    "vitest": "^5.1.2",
     "wxt": "^0.21.4"
+  },
+  "dependencies": {
+    "@huggingface/transformers": "^3.8.1"
   }
 }

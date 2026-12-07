@@ -1,20 +1,51 @@
 import { browser } from "wxt/browser";
 import { defineBackground } from "wxt/utils/define-background";
-import { LIVE_DEFAULTS, migrateStyles, type LiveSettings } from "@/lib/settings";
-import { translateBatch } from "@/lib/translate";
-import * as P from "@/lib/subparse";
-import { fromBase64 } from "@/lib/bytes";
+import { KEYLESS_PROVIDERS, LEARN_KEYS, LIVE_DEFAULTS, getLearn, migrateStyles, type DisplayMode, type LiveSettings } from "../lib/settings";
+import { translateBatch, translateWord } from "../lib/translate";
+import * as P from "../lib/subparse";
+import { fromBase64 } from "../lib/bytes";
 import {
   sendToOffscreen, sendToPanel, sendToTab,
   type AnyMessage, type LiveOverlayMessage, type LiveTime, type SubfileInfo, type SubfileTabMessage
-} from "@/lib/messages";
+} from "../lib/messages";
 
 const errorText = (e: unknown) => (e instanceof Error ? e.message : String(e));
 
+let displayMigration: Promise<void> | undefined;
+export function legacyDisplayMode(displayMode: DisplayMode | undefined, showOriginal: boolean | undefined): DisplayMode | undefined {
+  return displayMode === undefined && showOriginal === false ? "translated" : undefined;
+}
+
+function migrateDisplayMode(): Promise<void> {
+  return displayMigration ??= (async () => {
+    const { displayMode, showOriginal } = await browser.storage.local.get<{
+      displayMode?: DisplayMode; showOriginal?: boolean;
+    }>(["displayMode", "showOriginal"]);
+    const migrated = legacyDisplayMode(displayMode, showOriginal);
+    if (migrated) await browser.storage.local.set({ displayMode: migrated });
+  })().catch(() => { displayMigration = undefined; });
+}
+
+async function liveConfiguration() {
+  const [settings, learn] = await Promise.all([
+    browser.storage.local.get<LiveSettings>(LIVE_DEFAULTS), getLearn()
+  ]);
+  if (learn.displayMode === "original") settings.targetLang = "none";
+  return { settings, learn };
+}
+
 // ================= Live (AI) mode =================
+let liveOperation = Promise.resolve();
+
+function changeLive(action: () => Promise<void>): Promise<void> {
+  const result = liveOperation.then(action);
+  liveOperation = result.catch(() => {});
+  return result;
+}
+
 async function getActiveTabId(): Promise<number | null> {
   const { activeTabId } = await browser.storage.session.get<{ activeTabId?: number }>("activeTabId");
-  return activeTabId || null;
+  return activeTabId ?? null;
 }
 
 async function ensureOffscreen() {
@@ -79,13 +110,19 @@ async function injectLiveOverlay(tabId: number) {
   }
 }
 
-async function start(tabId: number, streamId: string) {
-  const settings = await browser.storage.local.get<LiveSettings>(LIVE_DEFAULTS);
+async function start(tabId: number, streamId?: string) {
+  await migrateDisplayMode();
+  const configuration = await liveConfiguration();
+  const { provider, apiKey } = configuration.settings;
+  if (!KEYLESS_PROVIDERS.includes(provider) && !apiKey.trim()) throw new Error("Please paste an API key first.");
+  if ((await getActiveTabId()) !== null) await stop();
+  // A commands shortcut grants activeTab just like clicking the extension action.
+  streamId ??= await browser.tabCapture.getMediaStreamId({ targetTabId: tabId });
   // Recorded first: the page may report a muted video (mute takeover) as soon as the overlay runs
   await browser.storage.session.set({ activeTabId: tabId, liveMuted: false });
   try {
     await ensureOffscreen();
-    await sendToOffscreen({ target: "offscreen", type: "start", streamId, settings });
+    await sendToOffscreen({ target: "offscreen", type: "start", streamId, ...configuration });
     await injectLiveOverlay(tabId);
   } catch (e) {
     // Never leave a capture running behind a failed start: the next Start would be refused
@@ -262,9 +299,30 @@ async function attachSubfile(tabId: number) {
   if (file) await pushCues(tabId, file);
 }
 
+async function openWelcome() {
+  const url = new URL("welcome.html", browser.runtime.getURL("/")).href;
+  if ((await fetch(url)).ok) await browser.tabs.create({ url });
+}
+
 // ================= wiring =================
 export default defineBackground(() => {
-  browser.runtime.onInstalled.addListener(() => { migrateStyles().catch(() => {}); });
+  browser.runtime.onInstalled.addListener(({ reason }) => {
+    void migrateStyles().catch(() => {});
+    void migrateDisplayMode();
+    if (reason === "install") void openWelcome().catch(() => {});
+  });
+  browser.runtime.onStartup.addListener(() => { void migrateDisplayMode(); });
+
+  browser.commands.onCommand.addListener((command, tab) => {
+    const tabId = tab?.id;
+    if (command !== "toggle-live" || tabId === undefined) return;
+    void changeLive(async () => {
+      if ((await getActiveTabId()) === tabId) await stop();
+      else await start(tabId);
+    }).catch((error) => {
+      console.warn("Unable to toggle live subtitles", error);
+    });
+  });
 
   browser.runtime.onMessage.addListener((msg: AnyMessage, sender, sendResponse) => {
     if ("target" in msg) return false; // meant for the offscreen document
@@ -278,9 +336,9 @@ export default defineBackground(() => {
 
     switch (msg.type) {
       case "start":
-        return reply(start(msg.tabId, msg.streamId));
+        return reply(changeLive(() => start(msg.tabId, msg.streamId)));
       case "stop":
-        return reply(stop());
+        return reply(changeLive(stop));
       case "subfile-attach":
         return reply(attachSubfile(msg.tabId));
       case "subfile-load": {
@@ -297,13 +355,25 @@ export default defineBackground(() => {
       }
       case "subfile-hidden":
         return reply(setHidden(msg.tabId, msg.hidden));
-      case "subfile-close":
-        return reply(closeFile(msg.tabId));
-      case "subfile-get":
-        fileInfo(msg.tabId).then(sendResponse, () => sendResponse(null));
+      case "subfile-close": {
+        const tabId = msg.tabId ?? senderTab;
+        if (tabId === undefined) return false;
+        return reply(closeFile(tabId));
+      }
+      case "subfile-get": {
+        const tabId = msg.tabId ?? senderTab;
+        if (tabId === undefined) {
+          sendResponse(null);
+          return false;
+        }
+        fileInfo(tabId).then(sendResponse, () => sendResponse(null));
         return true;
+      }
       case "translate-batch":
         translateBatch(msg.texts, msg.lang).then((texts) => sendResponse({ texts }), (e) => sendResponse({ error: errorText(e) }));
+        return true;
+      case "word-translate":
+        translateWord(msg.word, msg.context, msg.lang).then(sendResponse, (e) => sendResponse({ error: errorText(e) }));
         return true;
       case "live-video-frame":
         if (senderTab !== undefined && sender.frameId !== undefined) reportVideoFrame(senderTab, sender.frameId, msg.area).catch(() => {});
@@ -313,6 +383,8 @@ export default defineBackground(() => {
       case "live-time-query":
         queryLiveTime(msg).then(sendResponse, () => sendResponse(null));
         return true;
+      case "model-progress":
+        return false;
       // Live-mode messages from the offscreen document → the page
       case "subtitle":
       case "live-covered":
@@ -325,12 +397,16 @@ export default defineBackground(() => {
   });
 
   // Live-apply settings changes while live mode runs
-  browser.storage.onChanged.addListener(async (_changes, area) => {
-    if (area !== "local") return;
-    const tabId = await getActiveTabId();
-    if (!tabId) return;
-    const settings = await browser.storage.local.get<LiveSettings>(LIVE_DEFAULTS);
-    sendToOffscreen({ target: "offscreen", type: "settings", settings }).catch(() => {});
+  const liveSettingsKeys = [...Object.keys(LIVE_DEFAULTS), ...LEARN_KEYS];
+  let settingsRevision = 0;
+  browser.storage.onChanged.addListener((changes, area) => {
+    if (area !== "local" || !liveSettingsKeys.some((key) => key in changes)) return;
+    const revision = ++settingsRevision;
+    void changeLive(async () => {
+      if (revision !== settingsRevision || (await getActiveTabId()) === null) return;
+      const configuration = await liveConfiguration();
+      if (revision === settingsRevision) await sendToOffscreen({ target: "offscreen", type: "settings", ...configuration });
+    }).catch(() => {});
   });
 
   // A reload wipes the page's scripts: put the subtitles back
@@ -342,7 +418,9 @@ export default defineBackground(() => {
   });
 
   browser.tabs.onRemoved.addListener(async (tabId) => {
-    if (tabId === (await getActiveTabId())) stop();
+    void changeLive(async () => {
+      if (tabId === (await getActiveTabId())) await stop();
+    }).catch(() => {});
     removeFile(tabId).catch(() => {});
   });
 });

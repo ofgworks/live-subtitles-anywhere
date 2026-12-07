@@ -19,7 +19,8 @@ class PcmTap extends AudioWorkletProcessor {
       for (const ch of channels) s += ch[i];
       this.buf[this.len++] = s / channels.length;
       if (this.len === BLOCK) {
-        this.port.postMessage(this.buf, [this.buf.buffer]);
+        const endedAt = (globalThis.currentFrame + i + 1) / globalThis.sampleRate;
+        this.port.postMessage({ samples: this.buf, endedAt }, [this.buf.buffer]);
         this.buf = new Float32Array(BLOCK);
         this.len = 0;
       }

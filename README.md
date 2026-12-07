@@ -4,31 +4,35 @@
 
 # Live Subtitles Anywhere
 
-**Subtitles for any video on any website — generated live by AI, or loaded from your own subtitle file.**
+**Subtitles and translations for any video on the web — free, private, on-device.**
 
-YouTube, Facebook, course platforms, news sites, embedded players… if it plays in Chrome, it can have subtitles,
-in the language you want.
-
-![Manifest V3](https://img.shields.io/badge/Chrome-Manifest%20V3-4f7cff)
-![TypeScript](https://img.shields.io/badge/TypeScript-strict-3178c6)
-![WXT](https://img.shields.io/badge/built%20with-WXT-67d55e)
 ![License: MIT](https://img.shields.io/badge/license-MIT-lightgrey)
+![Chrome Manifest V3](https://img.shields.io/badge/Chrome-Manifest%20V3-4f7cff)
+![Version 2.0.0](https://img.shields.io/badge/version-2.0.0-2ea44f)
+
+<img src="docs/screenshots/popup-en.png" height="420" alt="The extension popup"> &nbsp; <img src="docs/screenshots/welcome-en.png" height="420" alt="The welcome page">
 
 </div>
+
+If a video plays in Chrome, it can have subtitles in the language you want: YouTube, course platforms, news sites,
+embedded players. The extension uses the site's own captions when there are any, loads your `.srt` / `.vtt` / `.ass`
+files, or transcribes the audio live with Whisper running **on your computer**. No account, no API key, no cost by default.
+
+Türkçe kullanım kılavuzu: **[KULLANIM.md](KULLANIM.md)** · Privacy policy: **[PRIVACY.md](PRIVACY.md)**
 
 ---
 
 ## Contents
 
 **For users**
-[Features](#features) · [Install](#install) · [Quick start](#quick-start) · [Using the popup](#using-the-popup) ·
-[Keyboard shortcuts](#keyboard-shortcuts) · [Troubleshooting](#troubleshooting--faq) · [Privacy & permissions](#privacy--permissions) ·
-[Known limitations](#known-limitations)
+[Features](#features) · [Install](#install) · [Quick start](#quick-start) · [Supported languages](#supported-languages) ·
+[Using the popup](#using-the-popup) · [Keyboard shortcuts](#keyboard-shortcuts) · [Troubleshooting](#troubleshooting--faq) ·
+[Privacy & permissions](#privacy--permissions) · [Known limitations](#known-limitations)
 
 **For developers**
 [Tech stack](#tech-stack) · [Getting started](#getting-started) · [Project structure](#project-structure) ·
 [Architecture](#architecture) · [How live mode works](#how-live-mode-works) · [How subtitle-file mode works](#how-subtitle-file-mode-works) ·
-[Debugging](#debugging) · [Conventions](#conventions) · [Roadmap](#roadmap) · [Contributing](#contributing)
+[Debugging](#debugging) · [Conventions](#conventions) · [Roadmap](#roadmap) · [Contributing](#contributing) · [Credits](#credits) · [License](#license)
 
 ---
 
@@ -36,226 +40,271 @@ in the language you want.
 
 ## Features
 
-### 🎧 Live AI subtitles
-- Listens to the video's sound and writes subtitles as it plays, using **Whisper** (Groq or OpenAI).
-- **Translates** into 35 languages (Arabic, English, French, Spanish, Turkish, Urdu, Chinese, …), or keeps the original language.
-- **One subtitle at a time** — each new line replaces the previous one, so you always know what's new.
-- **Remembers what it heard** while the page is open: rewind, and the subtitles reappear instantly, exactly when the words
-  are spoken — without sending that audio again.
-- **Works while muted**: mute the player, lower its volume, or use the extension's own mute — the subtitles keep going.
-- Works on videos inside **embedded players** (iframes), and inside most **fullscreen** players.
+### Free and private by default
+- **Local Whisper** is the default speech engine. It runs in an offscreen extension page via
+  [transformers.js](https://github.com/huggingface/transformers.js), on **WebGPU** when available and on multithreaded
+  **WebAssembly** otherwise. The audio never leaves your device. Model sizes: `tiny`, `base` (default), `small`
+  (`onnx-community/whisper-*`). The model downloads once from Hugging Face on first use, then comes from the cache.
+  **On a slow computer choose `tiny`.**
+- **Chrome speech recognition** is a second keyless engine. It always runs on the device (`processLocally`, Chrome 139+).
+  Chrome downloads a language pack once; if it can't be installed, the extension falls back to local Whisper.
+- **Cloud engines (optional):** Whisper through **Groq** or **OpenAI**, with your own API key.
+- **The site's own captions come first**: YouTube captions (read from the player's own caption request) and any
+  `<track>` / text track on any site load with exact timing and no speech recognition.
+- A first-run **welcome page** and an **English / Turkish interface** (follows Chrome's language).
 
-### 📄 Your own subtitle file
-- Load **.srt, .vtt, .ass or .ssa** — pick it in the popup or **drag it onto the video**.
-- Stays in sync when you pause, jump, rewind or change speed.
-- **Fix timing** with delay buttons, the **G / H** keys, or **Quick sync** ("this line is being said now").
-  The delay is remembered for that file.
-- **Automatic text-encoding detection** — old Arabic, Cyrillic, Greek, Hebrew, Turkish… files show correctly
-  (or pick the encoding yourself).
-- Can **translate the file** on the fly as the video plays.
-- Comes back automatically if you reload the page. No API key needed.
+### Live subtitles
+- Listens to the tab's audio and writes subtitles as the video plays.
+- **Translates** into any of the languages in the popup, or keeps the original language.
+- **One subtitle at a time**: each new line replaces the previous one.
+- **Remembers what it heard** while the page is open: rewind and the subtitles reappear in sync, without transcribing again.
+- **Works while muted**: mute the player or lower its volume, subtitles keep going.
+- Works in **embedded players** (iframes) and in most **fullscreen** players.
 
-### 🎨 Styling
-- **Separate styles** for AI subtitles and file subtitles.
-- Size, position, width, text/background colors, background opacity, font, outline/shadow, bold — plus presets.
-- Every change shows **on the video immediately**, while it plays.
+### Your own subtitle file
+- Load **.srt, .vtt, .ass or .ssa** from the popup or **drag it onto the video**.
+- Stays in sync when you pause, seek or change speed. Reloading the page restores it.
+- **Fix timing** with delay buttons, **G / H** keys, or **Quick sync**. The delay is remembered per file name.
+- **Automatic encoding detection** (including Turkish Windows-1254, Arabic, Cyrillic, Greek, Hebrew), or pick one by hand.
+- Can **translate the file** as the video plays.
+
+### Language learning
+- **Display mode**: both lines, original only, or translation only (popup, or **Alt + Shift + D** on the page).
+  The default language pair is English → Turkish.
+- **Hover a word** in the subtitle to see its translation and alternatives. The video pauses while the pointer is over the
+  subtitle (can be turned off). **Save** adds the word to your vocabulary list; **export it as CSV** (for Anki or any flashcard tool).
+- **Translator**: *Automatic* (Chrome's on-device Translator API, Google as fallback), *On-device*, *Google* (free, no key)
+  or *AI* (your Groq/OpenAI key; uses earlier lines as context, falls back to Google on failure).
+- **Hallucination filter** for Turkish and Arabic: drops phantom phrases Whisper invents in silence or noise.
+
+### Styling
+- Separate styles for live subtitles and file subtitles: size, height, width, text/background colors, opacity, font,
+  outline/shadow, bold, presets. Changes show on the video immediately.
 
 ## Install
 
-> The extension isn't on the Chrome Web Store yet, so it's installed from the source code. It takes about two minutes.
-> Works in **Chrome, Edge and Brave** (desktop).
+Requires a desktop Chromium browser, **Chrome 138 or newer** (Edge and Brave work too).
 
-1. Install [Node.js](https://nodejs.org) **22 or newer**.
-2. Download this project (**Code → Download ZIP** and unzip it, or `git clone` it).
-3. In the project folder, run:
-   ```bash
-   npm install
-   npm run build
-   ```
-4. Open `chrome://extensions` and turn on **Developer mode** (top right).
-5. Click **Load unpacked** and choose the **`.output/chrome-mv3`** folder inside the project *(not the project folder itself)*.
-6. Click the puzzle-piece icon in the toolbar and **pin** Live Subtitles, so its 🎬 icon is always visible.
+**1. Chrome Web Store** — coming soon.
 
-**Updating:** download the new version, run `npm run build` again, then click the **↻ reload** icon on the extension's card in `chrome://extensions`.
+**2. Download a release (no build needed)**
+1. Download `live-subtitles-anywhere-2.0.0-chrome.zip` from the
+   [latest release](https://github.com/ofgworks/live-subtitles-anywhere/releases/latest).
+2. Unzip it to a **permanent folder** (Chrome loads the extension from there, so don't delete it afterwards).
+3. Open `chrome://extensions`, turn on **Developer mode**, click **Load unpacked** and choose the unzipped folder.
+4. Pin the extension from the puzzle-piece menu. A welcome page opens on first install.
+
+**3. Build from source**
+```bash
+git clone https://github.com/ofgworks/live-subtitles-anywhere.git
+cd live-subtitles-anywhere
+npm install
+npm run build
+```
+Then load `.output/chrome-mv3` with **Load unpacked** as above (Node.js 22+ required).
+
+**Updating:** replace the folder with the new release (or rebuild), then click the reload icon on the extension's card in `chrome://extensions`.
 
 ## Quick start
 
-### Subtitle file (no account needed)
-1. Open the page with the video.
-2. Click the 🎬 icon → **📄 Subtitle file** tab → **Choose subtitle file…**
-   *(or simply drag the .srt / .vtt / .ass file onto the video)*.
-3. Play the video. That's it — jump anywhere and the right line shows.
+### Subtitle file
+1. Open the page with the video, click the extension icon → **Subtitle file** tab → **Choose subtitle file…**
+   (or drag the file onto the video).
+2. Play the video.
 
-### Live AI subtitles
-1. **Get an API key** (one time):
-   - **Groq** (free tier, fast): sign up at [console.groq.com/keys](https://console.groq.com/keys) and create a key.
-   - or **OpenAI**: [platform.openai.com/api-keys](https://platform.openai.com/api-keys) (paid; allows faster subtitles during non-stop speech — see [the delay FAQ](#why-are-live-subtitles-a-few-seconds-late)).
-2. Open the page with the video and click the 🎬 icon → **🎧 Live (AI)** tab.
-3. Choose the **Speech engine**, paste your **API key**, and pick **Show subtitles in** (e.g. العربية).
-4. Press **Start subtitles on this tab** and play the video. Subtitles appear after a couple of seconds.
-5. Press **Stop subtitles** when you're done.
+### Live subtitles (free, no key)
+1. Open the page with the video and click the extension icon.
+2. If the site has its own captions, pick them in the popup (they may load automatically).
+3. Otherwise keep the **Local (free, no key)** engine, choose **Show subtitles in**, and press **Start**.
+   The first start downloads the speech model (a progress bar shows); later starts are fast.
+   **Alt + Shift + L** starts / stops live mode.
+
+### Live subtitles with a cloud engine (optional)
+1. Get a key: **Groq** ([console.groq.com/keys](https://console.groq.com/keys), has a free tier) or **OpenAI**
+   ([platform.openai.com/api-keys](https://platform.openai.com/api-keys), paid). Limits and prices change; see
+   [Groq rate limits](https://console.groq.com/docs/rate-limits) and [OpenAI pricing](https://openai.com/api/pricing).
+2. In the **Live (AI)** tab choose the **Speech engine**, paste the key, pick **Show subtitles in**, press **Start**.
+
+## Supported languages
+
+The popup offers 55 target languages (see [`lib/languages.ts`](lib/languages.ts)), among them English, Turkish, Arabic,
+Spanish, German, French, Italian, Portuguese, Russian, Persian, Urdu, Hindi, Chinese (Simplified/Traditional), Japanese,
+Korean, Dutch, Polish and Ukrainian. The video language can be set or detected automatically. Which pairs actually work
+depends on the engine: Whisper is multilingual (accuracy varies by language and model size), and Chrome's on-device
+Translator and speech recognition support only the language pairs / packs Chrome provides. Google and the optional AI
+translator cover the rest.
 
 ## Using the popup
 
-Click the 🎬 toolbar icon. The popup controls the tab you're on; the video keeps playing while it's open.
-*(Like every Chrome popup, it closes when you click the page — just click the icon again. Nothing is lost.)*
+Click the toolbar icon. The popup controls the tab you're on; the video keeps playing. (Like any popup, it closes when you click the page.)
 
-### 🎧 Live (AI) tab
-| Control | What it does |
+| Tab / control | What it does |
 |---|---|
-| **Speech engine** | Groq Whisper (free tier) or OpenAI Whisper. |
-| **API key** | Your key for that engine. Stored only in your browser. |
-| **Video language** | *Detect automatically*, or tell it the spoken language for better accuracy. |
-| **Start / Stop subtitles on this tab** | Starts or stops listening. If another tab is live, the button offers to **move** subtitles to this tab. |
-| **🔇 Mute the video's sound** | Silences the video but keeps the subtitles going (shown while live mode runs). |
-
-### 📄 Subtitle file tab
-| Control | What it does |
-|---|---|
-| **Choose subtitle file…** | Loads a .srt / .vtt / .ass / .ssa file onto the current tab. You can also drop the file onto the video. |
-| **✕ Remove** | Takes the subtitles off this tab. |
-| **Delay** (−1s · −0.1 · +0.1 · +1s · ↺) | Shifts the subtitles earlier/later. Remembered per file name. |
-| **Quick sync** (◀ line ▶ + 🎯) | Pick a line, press 🎯 the moment you hear it — the delay is set for you. The line follows the video until you use ◀ ▶. |
-| **Hide subtitles** | Hides them without unloading the file. |
-| **Text encoding** | *Automatic* by default; pick one if letters look broken. |
-
-### Shared
-| Control | What it does |
-|---|---|
-| **Show subtitles in** | Translate into this language (both modes), or *Same as original*. |
-| **Also show original text** | Shows the original line in smaller text above the translation. |
-| **🎨 Subtitle style** | Choose **AI subtitles** or **File subtitles**, then adjust size, height from bottom, max line width, text / background / original-line colors, background opacity (0% = no box), font, text edge (none / shadow / outline / both), bold. Presets: *Classic, Yellow, No box, Large, Reset*. |
+| **Live (AI)**: Speech engine, local model size, API key | Pick Local Whisper, Chrome speech, Groq or OpenAI; the key is stored in your browser, **not encrypted**. |
+| **Live (AI)**: Video language | *Detect automatically*, or set the spoken language for better accuracy. |
+| **Start / Stop on this tab** | Starts or stops listening. If another tab is live, offers to move subtitles here. |
+| **Mute the video's sound** | Silences the video but keeps subtitles going (while live). |
+| **Subtitle file**: Choose / Remove / Hide | Load a .srt / .vtt / .ass / .ssa onto the tab, remove it, or hide it. |
+| **Subtitle file**: Delay, Quick sync | Shift subtitles earlier/later; or pick a line and press the target button the moment you hear it. |
+| **Subtitle file**: Text encoding | *Automatic*; pick one if letters look broken. |
+| **Show subtitles in**, **Display mode**, **Translator** | Target language, both / original / translation, and translation engine. |
+| **Hover to translate**, **Pause on hover** | Word popup on hover; pause the video while the pointer is over the subtitle. |
+| **YouTube / site captions** | Use the video's own captions when present, or pick a track by hand. |
+| **Word list** | Saved words; **Download CSV**. |
+| **Subtitle style** | Style for live or file subtitles, with presets. |
 
 ## Keyboard shortcuts
 
-On the video page, while a subtitle file is loaded:
-
 | Key | Action |
 |---|---|
-| **G** | Subtitles 0.1 s earlier |
-| **H** | Subtitles 0.1 s later |
-| **Shift + G / H** | 1 second earlier / later |
+| **Alt + Shift + L** | Start / stop live mode on this tab (Chrome command; rebind at `chrome://extensions/shortcuts`) |
+| **Alt + Shift + S** | Show / hide subtitles |
+| **Alt + Shift + D** | Cycle display mode: both / original only / translation only |
+| **G / H** | Subtitle file 0.1 s earlier / later (**Shift + G / H**: 1 s) |
 
-(Ignored while you're typing in a text box.)
+The on-page keys are ignored while you type in a text box. G / H apply only when a subtitle file is loaded.
 
 ## Troubleshooting / FAQ
 
-#### Why are live subtitles a few seconds late?
-The extension can only hear audio as the video plays it, and Whisper needs a moment to transcribe it.
-It sends short pieces of audio cut at natural pauses, so in normal dialogue subtitles arrive about **2–3 s** after the words.
-During **non-stop speech on Groq's free tier** it's closer to **5 s**: Groq allows about 12 requests a minute
-(it bills each request as at least 10 s of audio), and the extension paces itself to stay under that limit instead of
-getting "rate limit" errors. An **OpenAI key** or a paid Groq plan allows more requests, so pieces stay short.
-Once heard, a part of the video is remembered — **rewinding shows its subtitles instantly and in sync**.
+#### The first live start is slow
+The speech model (about 40–150 MB depending on size) downloads once. Without WebGPU, Whisper runs on WebAssembly and is slower:
+choose `tiny` in the popup on slow computers.
+
+#### Why are cloud subtitles a few seconds late?
+Audio is heard only as the video plays it and is sent in short pieces cut at pauses, so lines arrive about 2–3 s after the words.
+On Groq's free tier the extension paces requests to stay under the rate limit (closer to 5 s during non-stop speech).
+Rewinding over a part already heard shows its subtitles instantly.
 
 #### Do subtitles keep working if I mute the video?
-Yes. Turning the player's volume down is compensated automatically. If you mute the player, the extension quietly takes
-the mute over (so it can still hear the audio) and shows a **🔇 Sound off · subtitles on** chip on the video — click it,
-or un-mute in the player, to get the sound back. You can also use **🔇 Mute the video's sound** in the popup.
-Muting Windows / your speakers never affects the subtitles.
+Yes. Lowering the player's volume is compensated. If you mute the player, the extension takes over the mute (so it can still hear
+the audio) and shows a chip on the video; click it to get the sound back. Muting your speakers never affects subtitles.
 
 #### "Cannot capture a tab with an active stream"
-Something else is already capturing that tab's audio — another extension (screen recorders, other translators) or
-sharing the tab in Meet, Zoom or Discord. Stop it and press **Start** again.
+Another extension, or tab sharing in Meet / Zoom / Discord, is already capturing that tab's audio. Stop it and press **Start** again.
 
 #### "Chrome didn't allow capturing this tab"
-Chrome only lets an extension capture a tab after you open it on that tab. Close the popup, click the 🎬 icon again
-while on the video's tab, and press **Start**.
+Chrome only allows capture after you open the extension on that tab. Close the popup, click the icon again on the video's tab, press **Start**.
 
 #### "API key rejected" / "Rate limit reached"
-Check the key in the popup (and that the **Speech engine** matches it). Rate limits are handled automatically: the
-extension slows down for a moment and the message appears once.
+Check the key and that the **Speech engine** matches it. Rate limits are handled automatically with back-off.
 
-#### The subtitle file's letters look broken (e.g. `ÇáÓáÇã`)
-Open the **Text encoding** menu and pick the file's language — e.g. *Arabic (Windows-1256)*.
+#### Subtitle file letters look broken (e.g. `ÇáÓáÇã`)
+Open **Text encoding** and pick the file's language, e.g. *Arabic (Windows-1256)*.
 
-#### No subtitles appear in fullscreen
-Most players (YouTube, etc.) are supported. On sites that make the bare `<video>` element fullscreen, file subtitles use
-Chrome's built-in subtitle display instead; live subtitles only show in normal/theater mode there.
+#### No subtitles in fullscreen
+Most players are supported. On sites that make the bare `<video>` element fullscreen, file subtitles use Chrome's built-in
+subtitle display; live subtitles only show in normal/theater mode there.
 
 #### The popup closed when I clicked "Choose subtitle file…"
 On some systems Chrome closes popups when a file dialog opens. Drag the file onto the video instead.
 
 #### It doesn't work on some pages
-Chrome doesn't allow extensions on `chrome://` pages, the Chrome Web Store, or other extensions' pages.
-DRM-protected streaming services may also block audio capture.
+Extensions can't run on `chrome://` pages, the Chrome Web Store or other extensions' pages. DRM-protected services
+(e.g. Netflix, Disney+) may block audio capture and expose no captions to the page.
 
 ## Privacy & permissions
 
-- **Your API key** is saved only in your browser (`chrome.storage.local`). It's sent only to the speech engine you chose.
-- **Audio** is sent only in live mode, only from the tab you started it on, only to your chosen engine
-  (`api.groq.com` or `api.openai.com`) — and silent parts are never sent.
-- **Text to translate** is sent to Google Translate's public endpoint (`translate.googleapis.com`).
-- **Subtitle files** never leave your computer (unless you ask to translate them — then the lines go to Google Translate).
-- Live subtitles are kept **in memory** only while the page is open. Nothing is saved to disk, and there are no analytics.
+Full policy: **[PRIVACY.md](PRIVACY.md)**. In short:
+
+- With the defaults (**local Whisper**, **on-device translation**) audio and transcripts stay on your device. The only
+  network use is the one-time model download from Hugging Face. The onnxruntime WebAssembly files are bundled in the
+  extension; no remote code is executed.
+- **Translation text** may go to Google's public translate endpoint (`translate.googleapis.com`) when the on-device
+  Translator can't handle the language pair, and for hovered words. With the **AI translator**, text goes to your
+  Groq/OpenAI provider instead.
+- **Cloud engines** (optional) send audio, only from the tab you started, only to the provider you chose. Silent parts are not sent.
+- **Your API key** is stored in `chrome.storage.local`, **unencrypted**. Use a dedicated key with limits and clear it on shared computers.
+- **Subtitle files** never leave your computer (unless you ask to translate them: then the lines are translated as above).
+- **Saved words** stay in your browser. Live transcripts are kept in memory only while the page is open.
+- No analytics.
 
 | Permission | Why it's needed |
 |---|---|
 | `tabCapture` | Hear the tab's audio for live subtitles. |
-| `offscreen` | Process that audio in a hidden extension page (service workers can't use audio APIs). |
+| `offscreen` | Run audio capture and Whisper in a hidden extension page (service workers can't). |
 | `activeTab`, `scripting` | Draw subtitles on the page you're watching. |
-| `storage` | Remember your settings, styles and per-file delays. |
-| `<all_urls>` (host access) | Video players are often embedded from other sites (iframes); drawing subtitles over them requires access to those frames. |
+| `storage` | Remember settings, styles, saved words and per-file delays. |
+| `<all_urls>` (host access) | Players are often embedded from other sites (iframes); drawing subtitles and reading the site's own tracks needs access to those frames. |
 
 ## Known limitations
-- Live mode can't show subtitles *before* the words are spoken on a first watch — it can only hear audio as it plays.
+- Live mode only hears audio as it plays; it can't show subtitles before the words are spoken on a first watch.
 - Only one tab can have live subtitles at a time.
-- Translation uses Google Translate's free public endpoint, which is unofficial and may occasionally rate-limit.
-- Desktop Chromium browsers only (Chrome, Edge, Brave). Firefox and Safari aren't supported.
+- DRM streaming services (Netflix, Disney+ …) may block audio capture and captions.
+- The first live start downloads the Whisper model (about 40–150 MB). Without WebGPU, transcription is slower: use `tiny` on slow PCs.
+- The *Google* translator uses a free, unofficial public endpoint and may occasionally rate-limit.
+- Cloud engines need an internet connection and are subject to your provider's quotas.
+- Installed unpacked, Chrome may show a "developer mode extensions" notice at startup until the Web Store release.
+- Desktop Chromium browsers only (Chrome 138+, Edge, Brave). Firefox and Safari aren't supported.
 
 ---
 
 # For developers
 
 ## Tech stack
-- **[WXT](https://wxt.dev)** (Vite-based) — builds the Manifest V3 extension, generates the manifest, hot-reloads in dev.
-- **TypeScript**, strict mode with `noUncheckedIndexedAccess`.
-- **ESLint** (`typescript-eslint` recommended rules).
-- No UI framework and no runtime dependencies: plain DOM, Web Audio (`AudioWorklet`), inline-styled overlays.
+- **[WXT](https://wxt.dev)** (Vite-based): builds the Manifest V3 extension and generates the manifest.
+- **TypeScript**, strict mode with `noUncheckedIndexedAccess`; **ESLint**; **Vitest**; **Puppeteer** for end-to-end tests.
+- **[@huggingface/transformers](https://github.com/huggingface/transformers.js)** (the only runtime dependency) runs Whisper in a
+  worker with onnxruntime-web. The wasm files are bundled in `public/ort`, and a build plugin in `wxt.config.ts` rewrites the
+  default CDN URL, so nothing remote is executed.
+- No UI framework: plain DOM, Web Audio (`AudioWorklet`), inline-styled overlays.
+- Extension pages are cross-origin isolated (COOP/COEP) so the WASM fallback can use several threads.
 
 ## Getting started
 ```bash
-npm install          # also runs `wxt prepare` (generates .wxt/ types)
-npm run dev          # opens a Chrome window with the extension loaded; reloads on save
-npm run build        # production build → .output/chrome-mv3
-npm run zip          # build + zip for the Chrome Web Store
+npm install          # also runs `wxt prepare`
+npm run dev          # opens Chrome with the extension loaded; reloads on save
+npm run build        # production build -> .output/chrome-mv3
+npm run zip          # build + zip
 npm run typecheck    # tsc --noEmit
 npm run lint         # eslint
+npm test             # vitest (142 tests)
+node e2e/run.mjs     # end-to-end run in Chrome for Testing (puppeteer); builds first, --no-build to skip
 ```
-Requires Node.js **22+**. To use your normal Chrome profile instead of `npm run dev`, run `npm run build` and load
-`.output/chrome-mv3` unpacked.
+Requires Node.js **22+**.
 
 ## Project structure
 ```
-entrypoints/                  one folder/file per extension context (WXT convention)
-├─ background.ts              service worker: routing, live start/stop, per-tab subtitle-file state
-├─ offscreen/                 hidden page: tab audio capture → chunks → Whisper → translation
-├─ popup/                     the toolbar popup (Live / File / Style controls)
-├─ live-overlay.content.ts    injected into every frame: draws live subtitles, keeps the video timeline
-└─ subfile.content.ts         injected into every frame: draws file subtitles, drag & drop, G/H keys
-lib/                          shared, framework-free modules
-├─ messages.ts                typed union of every runtime message + typed send helpers
-├─ settings.ts                settings/defaults, per-mode styles, storage migration
-├─ style.ts                   subtitle look (inline styles, ::cue CSS)
-├─ overlay.ts                 subtitle box creation, placement, fullscreen mounting
-├─ video.ts                   pick the video the user is watching
-├─ subparse.ts                encoding detection, SRT/VTT/ASS parsing, binary-search cue lookup
-├─ timeline.ts                live cues by video time + "already transcribed" ranges
-├─ chunker.ts                 cut the audio stream into chunks at pauses
-├─ budget.ts                  token-bucket rate limiter per speech provider
-├─ wav.ts                     downsample to 16 kHz mono + WAV encoding
-├─ translate.ts               Google Translate (single + batched)
-├─ bytes.ts                   base64 helpers (file bytes travel through JSON messages)
-└─ languages.ts               language list
-public/
-├─ pcm-worklet.js             AudioWorklet: streams raw PCM blocks from the audio thread
-└─ icons/
-wxt.config.ts                 manifest fields (permissions, icons, action)
+entrypoints/
+├─ background.ts              service worker: routing, live start/stop, Alt+Shift+L command, per-tab subtitle-file state
+├─ offscreen/                 hidden page: tab audio capture -> chunks -> speech engine -> translation
+├─ popup/                     toolbar popup (main.ts, ui.ts, popup.css; vocab-csv.ts = word-list CSV export)
+├─ welcome/                   first-run welcome page
+├─ youtube-cc.content.ts      YouTube caption tracks (list + load), isolated world
+├─ youtube-cc-main.content.ts YouTube, MAIN world: captures the player's timedtext request
+├─ sitecc.content.ts          any site: the video's <track> / textTracks as a caption source
+├─ live-overlay.content.ts    every frame: draws live subtitles, keeps the video timeline
+└─ subfile.content.ts         every frame: draws file subtitles, drag & drop, G/H keys
+lib/
+├─ asr/                       speech engines behind one interface
+│  ├─ types.ts                ChunkAsrEngine, StreamAsrEngine, AsrResult
+│  ├─ select.ts               picks the engine from settings, falls back to local Whisper
+│  ├─ local-whisper.ts        local engine (talks to the worker)
+│  ├─ whisper.worker.ts       worker running transformers.js (WebGPU, else WASM)
+│  ├─ whisper-pipeline.ts     model load + download progress
+│  ├─ web-speech.ts           Chrome on-device speech recognition
+│  ├─ cloud.ts                Groq / OpenAI Whisper
+│  ├─ queue.ts                ordered, time-bounded job queue
+│  └─ live-translation.ts     translation of live lines
+├─ messages.ts                typed union of every runtime message + send helpers
+├─ settings.ts                settings, defaults, styles, migration
+├─ translate.ts               translateText / translateBatch / translateWord (auto -> on-device -> Google -> LLM)
+├─ translate-browser.ts       Chrome Translator API: availability, batch, language-pack download
+├─ ytcaptions.ts              YouTube caption tracks and timedtext parsing
+├─ sitecaptions.ts            site <track> / textTracks sources
+├─ wordpop.ts                 hover-to-translate popup and save button
+├─ style.ts, overlay.ts, video.ts, subparse.ts (encodings, SRT/VTT/ASS), timeline.ts,
+│  chunker.ts, budget.ts, hallucination.ts, wav.ts, bytes.ts, languages.ts
+public/                       pcm-worklet.js (AudioWorklet), ort/ (onnxruntime wasm), icons/, _locales/ (en, tr)
+tests/                        Vitest unit tests
+e2e/                          Puppeteer end-to-end run (run.mjs, server.mjs, fixtures/)
+store/                        Chrome Web Store listing material
+wxt.config.ts                 manifest (permissions, COOP/COEP, commands, minimum_chrome_version 138)
 ```
 
 ## Architecture
 
-Five contexts, talking only through typed messages (`lib/messages.ts`):
+Contexts talk only through typed messages (`lib/messages.ts`). Engines: local Whisper (default), Chrome on-device speech,
+Groq / OpenAI (optional).
 
 ```mermaid
 flowchart LR
@@ -267,92 +316,100 @@ flowchart LR
   subgraph "Web page (every frame)"
     L[live-overlay<br/>content script]
     F[subfile<br/>content script]
+    S[sitecc / youtube-cc<br/>caption sources]
   end
-  API[(Groq / OpenAI<br/>Whisper)]
+  API[(Groq / OpenAI<br/>optional)]
+  HF[(Hugging Face<br/>model download)]
   GT[(Google<br/>Translate)]
 
-  P -- "start · stop · live-mute · subfile-*" --> B
-  B -- "start · stop · settings · output" --> O
-  O -- "subtitle · live-covered · status · error" --> B
-  O -- "live-time-query" --> B
-  B -- "routed to the video's frame" --> L
-  L -- "live-video-frame · live-mute" --> B
-  B -- "subfile-cues · offset · hidden · close" --> F
-  F -- "subfile-load (drop) · subfile-offset (G/H)" --> B
-  P -- "subfile-time-query · sync-now" --> F
-  B -- "subfile-changed" --> P
+  P --> B
+  B --> O
+  O --> B
+  B --> L
+  L --> B
+  B --> F
+  F --> B
+  P --> F
+  P --> S
   O --> API
+  O -.-> HF
   O --> GT
   B --> GT
 ```
 
-- **Background** owns state that must outlive the popup: which tab is live (`storage.session`), which frame plays its
-  video, and each tab's loaded subtitle file (bytes, encoding, delay) so it survives popup closes, service-worker restarts
-  and page reloads.
+- **Background** owns state that must outlive the popup: which tab is live, which frame plays its video, and each tab's
+  loaded subtitle file (bytes, encoding, delay).
 - **Offscreen document** exists only during live mode (service workers can't use `getUserMedia` / Web Audio).
-- **Content scripts** are registered at runtime (not in the manifest) and injected with `chrome.scripting` into **all frames**,
-  because players are often cross-origin iframes. Only the frame whose `<video>` is the main one draws.
+- **Content scripts** are injected with `chrome.scripting` into **all frames**, because players are often cross-origin iframes.
+  Only the frame whose `<video>` is the main one draws.
 
 ## How live mode works
 
 ```
-tab audio ─▶ AudioWorklet ─▶ Chunker ─▶ WAV 16 kHz ─▶ Whisper ─▶ translate ─▶ subtitle {source, translated, timing}
-               (PCM blocks)   (cuts at pauses,         (≤3 requests in flight,                │
-                               within rate budget)      paced by RateBudget)                   ▼
-                                                           page: Timeline (by video time) ─▶ one line on screen
+tab audio -> AudioWorklet -> Chunker -> WAV 16 kHz -> ASR engine -> translate -> subtitle {source, translated, timing}
+              (PCM blocks)   (cuts at pauses)        (local / cloud)                         |
+                                                       page: Timeline (by video time) -> one line on screen
 ```
 
-1. **Capture** — the popup gets a stream id (`tabCapture.getMediaStreamId`); the offscreen page opens it and re-plays it
-   through a `GainNode` (capturing a tab silences it otherwise — and that gain is how "mute, keep subtitles" works).
-2. **Chunking** — `public/pcm-worklet.js` posts raw PCM; `Chunker` cuts at the first 250 ms pause once a chunk is ≥1.5 s,
-   or at 4 s. Silent chunks are never sent. After a hard cut the next chunk repeats 0.3 s so split words survive.
-3. **Rate budget** — `RateBudget` is a token bucket (Groq: 11/min, burst 3; OpenAI: 45/min). The chunker only cuts
-   speech into a new request when a token is available (up to a 12 s cap), so the free tier doesn't hit 429s.
-4. **Video time** — when a chunk starts and ends, the offscreen page asks the video's frame for `{t, paused, rate, volume,
-   videoKey, covered}`. Chunks recorded across a seek/pause are dropped; ranges already `covered` are skipped
-   (rewinds cost no API calls); low player volume is compensated with up to 20× gain.
-5. **Timeline** — the page stores cues per video (`lib/timeline.ts`) and draws the **newest line only**: the line for
-   the current video time, or one that just arrived late. Language changes re-translate remembered lines lazily.
-6. **Errors** — 401 stops capture; 429/5xx/network back off 1 s → 2 s → … 15 s and are reported once per streak.
+1. **Capture**: the popup gets a stream id (`tabCapture.getMediaStreamId`); the offscreen page opens it and re-plays it
+   through a `GainNode` (capturing silences the tab otherwise; the gain is also how "mute, keep subtitles" works).
+2. **Chunking**: `public/pcm-worklet.js` posts raw PCM; `Chunker` cuts at pauses. Silent chunks are skipped.
+3. **Engine** (`lib/asr/select.ts`): local Whisper in a worker (WebGPU, else WASM), Chrome on-device recognition fed with the
+   audio track, or Groq / OpenAI. Cloud requests are paced by `RateBudget` (token bucket per provider).
+4. **Video time**: for each chunk the offscreen page asks the video's frame for time, pause state, rate and volume. Chunks
+   recorded across a seek/pause are dropped; ranges already covered are skipped (rewinds cost no work).
+5. **Timeline**: the page stores cues per video (`lib/timeline.ts`) and draws the newest line only. Language changes re-translate
+   remembered lines lazily.
+6. **Translation**: Chrome's Translator API when the pair is available, else Google; optionally the LLM translator.
+7. **Errors**: auth errors stop capture; rate limit / network errors back off and are reported once per streak.
 
 ## How subtitle-file mode works
-- The popup (or a drop on the page) sends the file's bytes (base64) to the background, which decodes it
-  (`subparse.decode`, scoring legacy code pages by letter frequency), parses it, stores it per tab in `storage.session`,
-  injects the script into all frames and broadcasts the cues.
-- Each frame renders on `requestAnimationFrame`, looking up active cues by binary search, and only touches the DOM when
-  the visible text changes. When the bare `<video>` is fullscreen it switches to a native `TextTrack` + `::cue` styling.
+- The popup (or a drop on the page) sends the file's bytes (base64) to the background, which decodes them
+  (`subparse`, scoring legacy code pages by letter frequency), parses SRT / VTT / ASS, stores them per tab and broadcasts the cues.
+- Each frame renders on `requestAnimationFrame`, looking up active cues by binary search, and touches the DOM only when the text
+  changes. When the bare `<video>` is fullscreen it switches to a native `TextTrack` with `::cue` styling.
 - Delay changes (buttons, G/H, Quick sync) go through the background, which saves them per file name (last 100 files).
 
 ## Debugging
 | Context | Where to look |
 |---|---|
-| Background | `chrome://extensions` → *Live Subtitles* → **service worker** |
-| Offscreen (audio, Whisper, network) | same card → *Inspect views* → **offscreen.html** (only while live mode runs) |
-| Popup | right-click the popup → **Inspect** |
-| Content scripts | the page's DevTools console (pick the frame in the context dropdown for iframes) |
-
-Tips: watch the offscreen page's **Network** tab to see transcription requests (rewinding over a known part should send none).
-`chrome.storage.session` holds `activeTabId`, `liveFrame:<tab>`, `liveMuted` and `subfile:<tab>`.
+| Background | `chrome://extensions` -> the extension -> **service worker** |
+| Offscreen (audio, Whisper, network) | same card -> *Inspect views* -> **offscreen.html** (only while live mode runs) |
+| Popup | right-click the popup -> **Inspect** |
+| Content scripts | the page's DevTools console (pick the frame for iframes) |
 
 ## Conventions
-- **Messages** are typed in `lib/messages.ts`; always send through `sendToBackground` / `sendToOffscreen` / `sendToTab`.
-- **Settings & defaults** live only in `lib/settings.ts` (styles per mode: `liveStyle`, `fileStyle`).
-- Keep `lib/` modules free of extension APIs where possible (`subparse`, `timeline`, `chunker`, `budget`, `wav`), so they're unit-testable.
-- Use `textContent`, never `innerHTML`, for anything that came from a file, the API or translation.
-- Commits follow Conventional Commits (`feat:`, `fix:`, `refactor:` …).
+- Messages are typed in `lib/messages.ts`; send through the typed helpers.
+- Settings and defaults live only in `lib/settings.ts`.
+- Keep `lib/` modules free of extension APIs where possible, so they're unit-testable.
+- Use `textContent`, never `innerHTML`, for anything that came from a file, an API or a translation.
+- Commits follow Conventional Commits (`feat:`, `fix:`, `refactor:` ...).
 
 ## Roadmap
-- [ ] Unit tests (Vitest) for the parser, encodings, timeline, chunker, budget and WAV encoder — and CI on every push
-- [ ] Translation through the user's Groq key (LLM) with context from previous lines; Google Translate as fallback
-- [ ] Arabic and more languages in the hallucination filter
-- [ ] Export the live transcript as `.srt`
-- [ ] Keyboard shortcut to start/stop live mode
-- [ ] Popup in Arabic (`_locales`)
+- [x] Local Whisper, Chrome on-device speech, on-device translation
+- [x] Site captions (YouTube and `<track>`), hover translation, vocabulary export, welcome page, en/tr interface
+- [x] Unit tests and an end-to-end run
 - [ ] Chrome Web Store release
+- [ ] CI that runs the tests on every push
+- [ ] More languages in the hallucination filter
+- [ ] Export the live transcript as `.srt`
+- [ ] Popup in more languages (`_locales`)
 
 ## Contributing
-Issues and pull requests are welcome. Before opening a PR, run `npm run typecheck && npm run lint && npm run build`
+Issues and pull requests are welcome at [github.com/ofgworks/live-subtitles-anywhere](https://github.com/ofgworks/live-subtitles-anywhere).
+Before opening a PR run:
+```bash
+npm run typecheck && npm run lint && npm test && npm run build
+```
 and describe how you tested it in the browser (site, mode, what you checked).
 
+## Credits
+- Based on [live-subtitles](https://github.com/lamiaagebriel/live-subtitles) by Lamiaa Gebriel (MIT). Version 2 is a large rewrite.
+- Speech recognition: [Whisper](https://github.com/openai/whisper) by OpenAI.
+- In-browser inference: [transformers.js](https://github.com/huggingface/transformers.js) by Hugging Face and
+  [onnxruntime-web](https://github.com/microsoft/onnxruntime).
+- Built with [WXT](https://wxt.dev).
+- Türkçe kullanım kılavuzu: [KULLANIM.md](KULLANIM.md). Privacy policy: [PRIVACY.md](PRIVACY.md).
+
 ## License
-[MIT](LICENSE) © 2026 Lamiaa Gebriel
+[MIT](LICENSE). Maintained by Ömer Faruk Güleç ([@ofgworks](https://github.com/ofgworks)); portions © Lamiaa Gebriel.

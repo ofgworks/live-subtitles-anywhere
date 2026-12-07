@@ -1,0 +1,126 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title data-i18n="welcomeTitle"></title>
+  <style>
+    :root {
+      color-scheme: light dark;
+      --bg: light-dark(#f5f7fa, #111620);
+      --surface: light-dark(#fff, #1a2230);
+      --text: light-dark(#182439, #f0f4fa);
+      --muted: light-dark(#485873, #b4c1d4);
+      --border: light-dark(#c9d3e3, #3b485e);
+      --accent: light-dark(#174c9e, #a8c8ff);
+      --on-accent: light-dark(#fff, #10254a);
+      --error: light-dark(#a21e28, #ffabae);
+    }
+
+    * { box-sizing: border-box; }
+    body { margin: 0; font: 15px/1.55 system-ui, sans-serif; color: var(--text); background: var(--bg); }
+    main { max-width: 960px; margin-inline: auto; padding: 44px 24px; }
+    header { margin-bottom: 20px; }
+    header p:first-child { color: var(--accent); font-size: 14px; font-weight: 700; }
+    header p:last-child { max-width: 640px; }
+    h1 { margin: 4px 0 8px; font-size: clamp(30px, 5vw, 44px); line-height: 1.12; }
+    h2 { margin: 0 0 12px; font-size: 19px; line-height: 1.3; }
+    p { margin: 0; color: var(--muted); }
+    section { padding: 17px; background: var(--surface); border: 1px solid var(--border); border-radius: 10px; }
+    .columns { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); gap: 14px; }
+    .settings { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
+    .preferences { margin-bottom: 14px; }
+    .settings-status:not(:empty) { margin-top: 8px; }
+    .free { grid-column: 1 / -1; }
+    label { display: block; margin-bottom: 4px; font-size: 14px; font-weight: 650; }
+    select, button { font: inherit; border-radius: 6px; padding: 7px 10px; }
+    select { width: 100%; background: var(--bg); border: 1px solid var(--border); color: var(--text); }
+    button { color: var(--on-accent); background: var(--accent); border: 1px solid var(--accent); cursor: pointer; font-weight: 650; }
+    button:disabled { opacity: .7; cursor: default; }
+    :focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+    ol { margin: 0; padding-inline-start: 1.35rem; }
+    li { padding-inline-start: 4px; }
+    li + li { margin-top: 7px; }
+    dl { margin: 0; }
+    dl > div { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; }
+    dl > div + div { border-top: 1px solid var(--border); margin-top: 5px; padding-top: 5px; }
+    dd { margin: 0; text-align: end; white-space: nowrap; }
+    kbd { display: inline-block; padding: 0 4px; border: 1px solid var(--border); border-radius: 4px; font-size: 13px; }
+    .download { margin-top: 13px; }
+    .download p { margin-top: 6px; font-size: 14px; }
+    progress { width: min(100%, 300px); display: block; accent-color: var(--accent); margin-top: 8px; }
+    .err { color: var(--error); }
+    [hidden] { display: none !important; }
+
+    @media (max-width: 680px) {
+      main { padding: 25px 16px; }
+      .columns, .settings { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <main>
+    <header>
+      <p data-i18n="extName"></p>
+      <h1 data-i18n="welcomeTitle"></h1>
+      <p data-i18n="welcomeIntro"></p>
+    </header>
+
+    <section class="preferences" aria-labelledby="preferencesHeading">
+      <h2 id="preferencesHeading" data-i18n="welcomeDefaults"></h2>
+      <div class="settings">
+        <div>
+          <label for="sourceLang" data-i18n="sourceLang"></label>
+          <select id="sourceLang"><option value="auto" data-i18n="detectAuto"></option></select>
+        </div>
+        <div>
+          <label for="targetLang" data-i18n="targetLang"></label>
+          <select id="targetLang"><option value="none" data-i18n="noTranslation"></option></select>
+        </div>
+        <div>
+          <label for="displayMode" data-i18n="displayHeading"></label>
+          <select id="displayMode">
+            <option value="both" data-i18n="modeBoth"></option>
+            <option value="original" data-i18n="modeOriginal"></option>
+            <option value="translated" data-i18n="modeTranslated"></option>
+          </select>
+        </div>
+      </div>
+      <p id="settingsStatus" class="settings-status err" role="status"></p>
+    </section>
+
+    <div class="columns">
+      <section aria-labelledby="stepsHeading">
+        <h2 id="stepsHeading" data-i18n="welcomeSteps"></h2>
+        <ol>
+          <li data-i18n="welcomeStep1"></li>
+          <li data-i18n="welcomeStep2"></li>
+          <li data-i18n="welcomeStep3"></li>
+        </ol>
+      </section>
+
+      <section aria-labelledby="shortcutsHeading">
+        <h2 id="shortcutsHeading" data-i18n="welcomeShortcuts"></h2>
+        <dl>
+          <div><dt data-i18n="shortcutDisplay"></dt><dd><kbd>Alt+Shift+D</kbd></dd></div>
+          <div><dt data-i18n="shortcutVisibility"></dt><dd><kbd>Alt+Shift+S</kbd></dd></div>
+          <div><dt data-i18n="shortcutLive"></dt><dd><kbd>Alt+Shift+L</kbd></dd></div>
+          <div><dt data-i18n="shortcutDelay"></dt><dd><kbd>G</kbd> / <kbd>H</kbd></dd></div>
+        </dl>
+      </section>
+
+      <section class="free" aria-labelledby="freeHeading">
+        <h2 id="freeHeading" data-i18n="welcomeFree"></h2>
+        <p data-i18n="welcomeFreeBody"></p>
+        <div class="download">
+          <button id="downloadModel" type="button" data-i18n="welcomeDownload" aria-describedby="downloadHint"></button>
+          <p id="downloadHint" data-i18n="welcomeDownloadHint"></p>
+          <progress id="modelProgress" max="1" aria-labelledby="modelStatus" hidden></progress>
+          <p id="modelStatus" role="status"></p>
+        </div>
+      </section>
+    </div>
+  </main>
+  <script type="module" src="./main.ts"></script>
+</body>
+</html>

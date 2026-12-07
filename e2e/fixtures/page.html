@@ -1,0 +1,13 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>E2E test page</title>
+<style>body{margin:0;background:#222;color:#eee;font:14px sans-serif} #stage{width:640px;height:360px;position:relative;margin:20px} video{width:640px;height:360px;display:block}</style>
+</head><body>
+<div id="stage">
+  <video id="v" src="/clip.webm" muted loop playsinline width="640" height="360">
+    <track kind="subtitles" srclang="en" label="English" src="/en.vtt" default>
+  </video>
+</div>
+<button id="fsDiv" onclick="document.getElementById('stage').requestFullscreen()">fullscreen container</button>
+<button id="fsVideo" onclick="document.getElementById('v').requestFullscreen()">fullscreen video</button>
+<script>document.getElementById('v').play().catch(()=>{})</script>
+</body></html>

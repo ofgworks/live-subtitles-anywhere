@@ -1,255 +1,411 @@
 import { browser } from "wxt/browser";
-import { translateText } from "@/lib/translate";
-import { LIVE_DEFAULTS, type LiveSettings } from "@/lib/settings";
-import { sendToBackground, type LiveTextMessage, type LiveTime, type LiveTiming, type OffscreenMessage } from "@/lib/messages";
+import { CloudAsrError } from "@/lib/asr/cloud";
+import { translateLiveText } from "@/lib/asr/live-translation";
+import { createLocalWhisperEngine } from "@/lib/asr/local-whisper";
+import { AsrQueue, LOCAL_LATENCY_MS } from "@/lib/asr/queue";
+import { selectAsrEngine, type EngineSelection } from "@/lib/asr/select";
+import type { AsrResult } from "@/lib/asr/types";
 import { Chunker, type Chunk } from "@/lib/chunker";
-import { downsample, encodeWav } from "@/lib/wav";
-import { PROVIDER_BUDGETS, RateBudget } from "@/lib/budget";
+import { filterWhisperText } from "@/lib/hallucination";
+import {
+  sendToBackground, type LiveTextMessage, type LiveTime, type LiveTiming,
+  type ModelProgressMessage, type OffscreenMessage
+} from "@/lib/messages";
+import { LEARN_DEFAULTS, LIVE_DEFAULTS, type LearnSettings, type LiveSettings } from "@/lib/settings";
+import { downsample } from "@/lib/wav";
 
-// Captures tab audio, cuts it into short chunks at pauses, and transcribes them (optionally translated).
-// Each chunk is stamped with the video time it covers, so the page can keep the subtitles on the video's
-// timeline: a rewind shows them again instantly, and audio that was already transcribed is never sent again.
+const SILENCE_RMS = 0.012;
+const JUMP_TOLERANCE = 0.75;
+const TIME_QUERY_MS = 750;
+const TRANSLATION_WAIT_MS = 3500;
+const LOCAL_CHUNK = { minSec: 1.25, maxSec: 2.5 };
 
-const SILENCE_RMS = 0.012;      // quieter than this is silence (silent chunks are skipped: saves API calls, avoids hallucinations)
-const HALLUCINATIONS = /^(you|thank you\.?|thanks for watching!?|thank you for watching\.?|subtitles by .*|\.+|♪+)$/i;
-const MAX_IN_FLIGHT = 3;        // transcriptions running at the same time
-const STALE_MS = 10000;         // chunks still waiting this long are dropped (they'd only show up late)
-const JUMP_TOLERANCE = 0.75;    // seconds: more drift than this during a chunk means the video was seeked
-
-// Transcription failure with the HTTP status (0 = network error)
-class ApiError extends Error {
-  constructor(message: string, readonly status: number) { super(message); }
+interface Job {
+  chunk: Chunk;
+  rate: number;
+  lang: string;
+  timing: LiveTiming | null;
+  capturedAt: number;
+  queuedAt: number;
 }
-
-interface Job { chunk: Chunk; rate: number; timing: LiveTiming | null; queuedAt: number }
+interface Run {
+  selection: EngineSelection;
+  queue?: AsrQueue<Job>;
+  chunker?: Chunker;
+  chunkStart?: Promise<LiveTime | null>;
+  clearInterim?: () => void;
+  lastText: string;
+  lastTiming: LiveTiming | null;
+  errorShown: boolean;
+  issued: number;
+  lastUntimed: number;
+}
+interface StreamLine { segmentId: number; final: boolean }
+type SubtitleMessage = Extract<LiveTextMessage, { type: "subtitle" }> & Partial<StreamLine>;
 
 let stream: MediaStream | null = null;
 let audioCtx: AudioContext | null = null;
-let chunker: Chunker | null = null;
-let running = false, settings: LiveSettings = LIVE_DEFAULTS, lastText = "";
-let chunkStart: Promise<LiveTime | null> | null = null; // video time when the current chunk began
-const waiting: Job[] = [];
-let inFlight = 0, pumpTimer: ReturnType<typeof setTimeout> | undefined;
-let budget = new RateBudget(PROVIDER_BUDGETS.groq, performance.now());
-let backoffMs = 0, backoffUntil = 0, errorShown = false;
-let output: GainNode | null = null, muted = false;
-let boost = 1; // the video's volume was turned down: scale the audio back up for transcription
+let output: GainNode | null = null;
+let muted = false, boost = 1;
+let captureId = 0;
+let nextSegmentId = 0;
+let current: Run | null = null;
+let settings: LiveSettings = LIVE_DEFAULTS, learn: LearnSettings = LEARN_DEFAULTS;
 
 browser.runtime.onMessage.addListener((msg: OffscreenMessage | { target?: undefined }) => {
   if (msg.target !== "offscreen") return;
-  if (msg.type === "start") startCapture(msg.streamId, msg.settings);
-  if (msg.type === "stop") stopCapture();
-  if (msg.type === "output") setMuted(msg.muted);
-  if (msg.type === "settings") {
-    if (msg.settings.provider !== settings.provider) budget = new RateBudget(PROVIDER_BUDGETS[msg.settings.provider], performance.now());
-    settings = msg.settings;
+  switch (msg.type) {
+    case "start":
+      void startCapture(msg.streamId, msg.settings, msg.learn);
+      break;
+    case "stop":
+      stopCapture();
+      break;
+    case "output":
+      muted = msg.muted;
+      if (output) output.gain.value = muted ? 0 : 1;
+      break;
+    case "settings":
+      updateSettings(msg.settings, msg.learn);
+      break;
   }
 });
 
-function send(msg: LiveTextMessage) {
-  sendToBackground(msg).catch(() => {});
+const errorText = (error: unknown) => error instanceof Error ? error.message : String(error);
+
+function send(msg: LiveTextMessage | SubtitleMessage): void {
+  void sendToBackground(msg).catch(() => {});
 }
 
-const errorText = (e: unknown) => (e instanceof Error ? e.message : String(e));
+function within<T>(pending: Promise<T>, ms: number, fallback: T): Promise<T> {
+  return new Promise((resolve) => {
+    const timer = setTimeout(() => resolve(fallback), ms);
+    const settle = (value: T) => { clearTimeout(timer); resolve(value); };
+    void pending.then(settle, () => settle(fallback));
+  });
+}
 
-// Asks the frame playing the video for its current time; null when no video was found
 function queryTime(from: number | null): Promise<LiveTime | null> {
-  return sendToBackground<LiveTime | null>({ type: "live-time-query", from }).catch(() => null);
+  return within(sendToBackground<LiveTime | null>({ type: "live-time-query", from }), TIME_QUERY_MS, null);
 }
 
-async function startCapture(streamId: string, s: LiveSettings) {
-  settings = s;
-  budget = new RateBudget(PROVIDER_BUDGETS[s.provider], performance.now());
+async function startCapture(streamId: string, initialSettings: LiveSettings, initialLearn: LearnSettings) {
+  stopCapture();
+  settings = initialSettings;
+  learn = initialLearn;
+  const id = captureId;
+  let captured: MediaStream;
   try {
-    stream = await navigator.mediaDevices.getUserMedia({
-      // Chrome's non-standard constraint for tab capture streams
+    captured = await navigator.mediaDevices.getUserMedia({
       audio: { mandatory: { chromeMediaSource: "tab", chromeMediaSourceId: streamId } } as MediaTrackConstraints,
       video: false
     });
-  } catch (e) {
-    return send({ type: "error", text: "Could not capture tab audio: " + errorText(e) });
+  } catch (error) {
+    if (id === captureId) send({ type: "error", text: "Could not capture tab audio: " + errorText(error) });
+    return;
   }
+  if (id !== captureId) {
+    captured.getTracks().forEach((track) => track.stop());
+    return;
+  }
+  stream = captured;
 
   try {
-    await setUpAudio(stream);
-  } catch (e) {
-    stopCapture(); // release the tab, or the next Start is refused
-    return send({ type: "error", text: "Could not process the tab's audio: " + errorText(e) });
+    await setUpAudio(captured, id);
+  } catch (error) {
+    if (id !== captureId) return;
+    stopCapture();
+    send({ type: "error", text: "Could not process the tab's audio: " + errorText(error) });
+    return;
   }
-  running = true;
+  if (id === captureId) startEngine();
 }
 
-async function setUpAudio(stream: MediaStream) {
-  // Keep the video audible for the user (tab capture mutes it otherwise)
-  audioCtx = new AudioContext();
-  const ctx = audioCtx;
+async function setUpAudio(stream: MediaStream, id: number) {
+  const ctx = audioCtx = new AudioContext();
   const source = ctx.createMediaStreamSource(stream);
   output = ctx.createGain();
   output.gain.value = muted ? 0 : 1;
   source.connect(output).connect(ctx.destination);
 
-  // Raw samples from the audio thread, cut into chunks with no gaps between them
   await ctx.audioWorklet.addModule(browser.runtime.getURL("/pcm-worklet.js"));
+  if (id !== captureId) return;
   const tap = new AudioWorkletNode(ctx, "pcm-tap", { numberOfInputs: 1, numberOfOutputs: 1 });
-  const mute = ctx.createGain();
-  mute.gain.value = 0; // the worklet only runs while connected to the output; keep it silent
-  source.connect(tap).connect(mute).connect(ctx.destination);
-  chunker = new Chunker({ sampleRate: ctx.sampleRate, silenceRms: SILENCE_RMS });
-  tap.port.onmessage = (e: MessageEvent<Float32Array>) => onBlock(e.data, ctx.sampleRate);
+  const silentOutput = ctx.createGain();
+  silentOutput.gain.value = 0;
+  source.connect(tap).connect(silentOutput).connect(ctx.destination);
+  tap.port.onmessage = ({ data }: MessageEvent<{ samples: Float32Array; endedAt: number }>) => {
+    if (id !== captureId || !current) return;
+    // Keep the audio-thread timestamp if this message sat in the offscreen event queue.
+    const endedAt = performance.now() - Math.max(0, ctx.currentTime - data.endedAt) * 1000;
+    onBlock(current, data.samples, ctx.sampleRate, endedAt);
+  };
 }
 
-function stopCapture() {
-  running = false;
-  stream?.getTracks().forEach((t) => t.stop());
-  audioCtx?.close();
-  stream = audioCtx = chunker = null;
-  chunkStart = null;
-  waiting.length = 0;
-  clearTimeout(pumpTimer);
-  pumpTimer = undefined;
-  lastText = "";
-  backoffMs = backoffUntil = 0;
-  output = null;
+function stopCapture(): void {
+  captureId++;
+  stopEngine();
+  stream?.getTracks().forEach((track) => track.stop());
+  void audioCtx?.close().catch(() => {});
+  stream = audioCtx = output = null;
   muted = false;
   boost = 1;
-  errorShown = false;
 }
 
-// What you hear. The captured audio is not affected, so the subtitles keep going while muted.
-function setMuted(m: boolean) {
-  muted = m;
-  if (output) output.gain.value = m ? 0 : 1;
+function stopEngine(): void {
+  const run = current;
+  current = null;
+  if (!run) return;
+  run.clearInterim?.();
+  run.queue?.close();
+  if (run.selection.engine.kind === "chunk") run.selection.engine.dispose();
+  else run.selection.engine.stop();
 }
 
-function onBlock(block: Float32Array, rate: number) {
-  if (!running || !chunker) return;
-  if (boost !== 1) for (let i = 0; i < block.length; i++) block[i]! *= boost;
-  if (!chunker.started) chunkStart = queryTime(null);
-  // Only cut speech into a new request when the rate limit has one to spare (queued ones count)
-  const canSend = budget.available(performance.now()) - waiting.length >= 1;
-  const chunk = chunker.push(block, canSend);
-  if (!chunk) return;
-  const start = chunkStart;
-  chunkStart = null;
-  finishChunk(chunk, rate, start).catch(() => {});
+function updateSettings(next: LiveSettings, nextLearn: LearnSettings): void {
+  const provider = current?.selection.provider;
+  const restart = next.provider !== settings.provider
+    || ((provider === "groq" || provider === "openai") && next.apiKey !== settings.apiKey)
+    || (next.provider === "browser" && next.sourceLang !== settings.sourceLang)
+    || (provider === "local" && nextLearn.localModel !== learn.localModel);
+  settings = next;
+  learn = nextLearn;
+  if (restart && current) startEngine();
 }
 
-// Works out which stretch of the video a chunk covers, then queues it (or skips it)
-async function finishChunk(chunk: Chunk, rate: number, start: Promise<LiveTime | null> | null) {
-  const s = start && (await start);
-  // Up to 20× louder when the player's volume is low, so quiet speech is still heard
-  boost = s ? Math.min(20, 1 / Math.max(0.05, s.volume)) : 1;
-  if (!s) {
-    // No video found (audio-only page, or a player we can't see): just show the text when it's ready
-    if (chunk.loud) enqueue({ chunk, rate, timing: null, queuedAt: performance.now() });
+function browserFallback(): void {
+  send({ type: "status", text: "On-device browser speech recognition is unavailable. Using local Whisper." });
+}
+
+function startEngine(forceLocal = false): void {
+  stopEngine();
+  const rate = audioCtx?.sampleRate;
+  const track = stream?.getAudioTracks()[0];
+  if (!rate || !track) return;
+
+  const selection: EngineSelection = forceLocal
+    ? { provider: "local", engine: createLocalWhisperEngine(learn.localModel) }
+    : selectAsrEngine(settings, learn.localModel, () => current?.lastText ?? "", browserFallback);
+  const run: Run = { selection, lastText: "", lastTiming: null, errorShown: false, issued: 0, lastUntimed: 0 };
+  current = run;
+  boost = 1;
+  void prepareEngine(run, rate, track);
+}
+
+function modelProgress(run: Run, what: string) {
+  let loaded = 0, total = 0, lastUpdate = -Infinity;
+  function report(done: boolean, error?: string) {
+    const msg: ModelProgressMessage = { type: "model-progress", what, loaded, total, done, error };
+    if (current === run) void browser.runtime.sendMessage(msg).catch(() => {});
+  }
+  report(false);
+  return {
+    update(bytes: number, size: number) {
+      const reset = bytes < loaded;
+      loaded = bytes;
+      total = size;
+      const now = performance.now();
+      if (!reset && now - lastUpdate < 100) return;
+      lastUpdate = now;
+      report(false);
+    },
+    done: (error?: string) => report(true, error)
+  };
+}
+
+async function prepareEngine(run: Run, rate: number, track: MediaStreamTrack): Promise<void> {
+  const { selection } = run;
+  if (selection.provider === "browser") {
+    const lang = settings.sourceLang;
+    const progress = modelProgress(run, "browser-speech");
+    const fallback = (error: unknown) => {
+      if (current !== run) return;
+      progress.done(errorText(error));
+      browserFallback();
+      startEngine(true);
+    };
+    try {
+      await selection.engine.prepare(lang, progress.update);
+      if (current !== run) return;
+      progress.done();
+      void selection.engine.start(track, lang, streamListener(run, lang)).catch(fallback);
+    } catch (error) {
+      fallback(error);
+    }
     return;
   }
-  const e = await queryTime(s.t);
-  // The video changed, paused, or was seeked while this chunk was recorded: its timing is unknown
-  if (!e || e.videoKey !== s.videoKey || s.paused || e.paused) return;
-  const length = chunk.seconds * s.rate;
-  if (Math.abs(e.t - s.t - length) > JUMP_TOLERANCE) return;
 
-  const timing: LiveTiming = { videoKey: s.videoKey, start: s.t, end: s.t + length };
-  if (e.covered) return; // already transcribed: the page shows it from its timeline
-  if (!chunk.loud) return send({ type: "live-covered", timing });
-  enqueue({ chunk, rate, timing, queuedAt: performance.now() });
-}
-
-// ---------- transcription queue: a few at once, within the rate limit, never a growing backlog ----------
-function enqueue(job: Job) {
-  waiting.push(job);
-  pump();
-}
-
-function pump() {
-  while (running && inFlight < MAX_IN_FLIGHT && waiting.length) {
-    const now = performance.now();
-    // Too old, or the provider asked us to slow down: drop it (a rewind will send it again)
-    if (now - waiting[0]!.queuedAt > STALE_MS || now < backoffUntil) { waiting.shift(); continue; }
-    // No request left this minute: try again when there is one
-    const wait = budget.waitMs(now);
-    if (wait > 0) {
-      if (!pumpTimer) pumpTimer = setTimeout(() => { pumpTimer = undefined; pump(); }, wait);
-      return;
-    }
-    budget.spend(now);
-    const job = waiting.shift()!;
-    inFlight++;
-    handleJob(job).finally(() => { inFlight--; pump(); });
-  }
-}
-
-async function handleJob({ chunk, rate, timing }: Job) {
-  const blob = new Blob([encodeWav(downsample(chunk.samples, rate))], { type: "audio/wav" });
-  let text: string;
+  const progress = selection.provider === "local" ? modelProgress(run, "whisper-" + learn.localModel) : undefined;
   try {
-    text = (await transcribe(blob)).trim();
-    backoffMs = 0;
-    errorShown = false;
-  } catch (e) {
-    return handleError(e);
+    await selection.engine.prepare(progress?.update);
+  } catch (error) {
+    if (current !== run) return;
+    progress?.done(errorText(error));
+    selection.engine.dispose();
+    send({ type: "error", text: "Could not load the speech recognition model: " + errorText(error) });
+    return;
   }
-  if (!running) return;
-  if (!text || HALLUCINATIONS.test(text)) {
+  if (current !== run) return;
+  progress?.done();
+  // Shorter local chunks leave more of the live latency budget for single-threaded WASM inference.
+  run.chunker = new Chunker({
+    sampleRate: rate,
+    silenceRms: SILENCE_RMS,
+    ...(selection.provider === "local" && LOCAL_CHUNK)
+  });
+  run.queue = new AsrQueue({
+    cloud: selection.provider === "local" ? undefined : selection.engine,
+    run: (job, signal) => transcribe(run, job, signal),
+    publish: (result, job) => processTranscription(run, result, job)
+  });
+}
+
+function onBlock(run: Run, block: Float32Array, rate: number, endedAt: number): void {
+  if (!run.chunker || !run.queue) return;
+  if (boost !== 1) for (let i = 0; i < block.length; i++) block[i]! *= boost;
+  if (!run.chunker.started) run.chunkStart = queryTime(null);
+  const chunk = run.chunker.push(block, run.queue.canCut());
+  if (!chunk) return;
+  const start = run.chunkStart;
+  run.chunkStart = undefined;
+  void finishChunk(run, chunk, rate, start, endedAt);
+}
+
+async function finishChunk(
+  run: Run, chunk: Chunk, rate: number, start: Promise<LiveTime | null> | undefined, endedAt: number
+): Promise<void> {
+  const capturedAt = endedAt - chunk.seconds * 1000;
+  const lang = settings.sourceLang;
+  const first = await start;
+  if (current !== run) return;
+  boost = first ? Math.min(20, 1 / Math.max(0.05, first.volume)) : 1;
+  let timing: LiveTiming | null = null;
+  if (first) {
+    const last = await queryTime(first.t);
+    if (current !== run || !last || last.videoKey !== first.videoKey || first.paused || last.paused || last.covered) return;
+    const length = chunk.seconds * first.rate;
+    if (Math.abs(last.t - first.t - length) > JUMP_TOLERANCE) return;
+    timing = { videoKey: first.videoKey, start: first.t, end: first.t + length };
+  }
+  if (chunk.loud) run.queue?.push({ chunk, rate, lang, timing, capturedAt, queuedAt: endedAt });
+  else if (timing) send({ type: "live-covered", timing });
+}
+
+async function transcribe(run: Run, job: Job, signal: AbortSignal): Promise<AsrResult | null> {
+  const { engine } = run.selection;
+  if (engine.kind !== "chunk") return null;
+  try {
+    const result = await engine.transcribe(downsample(job.chunk.samples, job.rate), job.lang, signal);
+    run.errorShown = false;
+    return result;
+  } catch (error) {
+    if (current !== run || signal.aborted) return null;
+    if (error instanceof CloudAsrError) {
+      if (error.report) send({ type: "error", text: error.message });
+      if (error.status === 401) {
+        stopEngine();
+        void sendToBackground({ type: "stop" }).catch(() => {});
+      }
+    } else if (!run.errorShown) {
+      send({ type: "error", text: errorText(error) });
+      run.errorShown = true;
+    }
+    return null;
+  }
+}
+
+function processTranscription(run: Run, result: AsrResult, job: Job): void {
+  const { timing } = job;
+  const consecutive = timing && run.lastTiming
+    ? timing.videoKey === run.lastTiming.videoKey && Math.abs(timing.start - run.lastTiming.end) <= JUMP_TOLERANCE
+    : timing === run.lastTiming;
+  const text = filterWhisperText(result.text, consecutive ? run.lastText : "");
+  run.lastTiming = timing;
+  if (!text) {
+    if (!consecutive) run.lastText = "";
     if (timing) send({ type: "live-covered", timing });
     return;
   }
-  lastText = text;
+  run.lastText = text;
+  const sourceLang = result.lang ?? (job.lang !== "auto" ? job.lang : undefined);
+  const deadline = run.selection.provider === "local" ? job.capturedAt + LOCAL_LATENCY_MS : Infinity;
+  void publishSubtitle(run, text, timing, sourceLang, ++run.issued, deadline);
+}
 
+function streamListener(run: Run, language: string) {
+  let currentSegment = -1, finalized = false, segmentId = 0, sequence = 0;
+  let first: Promise<LiveTime | null> | undefined;
+  let firstAt = 0, lastInterim = "";
+  const lang = language === "auto" ? undefined : language;
+  const clearInterim = () => {
+    if (!lastInterim) return;
+    lastInterim = "";
+    send({ type: "subtitle", source: "", translated: null, lang: settings.targetLang, timing: null, segmentId, final: true });
+  };
+  run.clearInterim = clearInterim;
+
+  return (segment: number, raw: string, final: boolean) => {
+    if (current !== run || segment < currentSegment || (segment === currentSegment && finalized)) return;
+    if (segment !== currentSegment) {
+      currentSegment = segment;
+      segmentId = ++nextSegmentId;
+      sequence = ++run.issued;
+      first = queryTime(null);
+      firstAt = performance.now();
+      lastInterim = "";
+    }
+    const text = filterWhisperText(raw, run.lastText);
+    const info: StreamLine = { segmentId, final };
+    if (!final) {
+      if (text !== lastInterim) {
+        lastInterim = text;
+        run.lastUntimed = sequence;
+        send({ type: "subtitle", source: text, translated: null, lang: settings.targetLang, timing: null, ...info });
+      }
+      return;
+    }
+
+    finalized = true;
+    if (!text) {
+      clearInterim();
+      return;
+    }
+    run.lastText = text;
+    const finalSequence = sequence;
+    const elapsed = (performance.now() - firstAt) / 1000;
+    void streamTiming(first, elapsed).then((timing) => {
+      if (current !== run) return;
+      void publishSubtitle(run, text, timing, lang, finalSequence, Infinity, info).then(() => {
+        if (segmentId === info.segmentId) lastInterim = "";
+      });
+    });
+  };
+}
+
+async function streamTiming(first: Promise<LiveTime | null> | undefined, elapsed: number): Promise<LiveTiming | null> {
+  const [start, end] = await Promise.all([first, queryTime(null)]);
+  if (!start || !end || start.paused || end.paused || start.videoKey !== end.videoKey) return null;
+  if (Math.abs(end.t - start.t - elapsed * start.rate) > JUMP_TOLERANCE) return null;
+  // SpeechRecognition has no word timestamps. Conservatively include the audio before the first interim.
+  const approximateStart = Math.max(0, start.t - start.rate);
+  return end.t > approximateStart ? { videoKey: end.videoKey, start: approximateStart, end: end.t } : null;
+}
+
+async function publishSubtitle(
+  run: Run, text: string, timing: LiveTiming | null, sourceLang: string | undefined, sequence: number,
+  deadline: number, segment?: StreamLine
+): Promise<void> {
   const lang = settings.targetLang;
-  let translated: string | null = null;
-  if (lang && lang !== "none") {
-    try { translated = await translateText(text, lang); } catch {} // the page translates it later
-  }
-  if (running) send({ type: "subtitle", source: text, translated, lang, timing });
-}
-
-function handleError(e: unknown) {
-  if (!running) return;
-  const status = e instanceof ApiError ? e.status : 0;
-  if (status === 401) {
-    send({ type: "error", text: errorText(e) });
-    sendToBackground({ type: "stop" }).catch(() => {}); // no point listening with a rejected key
-    return;
-  }
-  // Rate limits, server errors and network trouble: wait 1 s, 2 s, 4 s … (max 15 s) before sending more
-  if (status === 429 || status >= 500 || status === 0) {
-    backoffMs = Math.min(15000, backoffMs ? backoffMs * 2 : 1000);
-    backoffUntil = performance.now() + backoffMs;
-  }
-  // Show each streak of errors once, not for every chunk
-  if (!errorShown) send({ type: "error", text: errorText(e) });
-  errorShown = true;
-}
-
-async function transcribe(blob: Blob): Promise<string> {
-  const openai = settings.provider === "openai";
-  const url = openai
-    ? "https://api.openai.com/v1/audio/transcriptions"
-    : "https://api.groq.com/openai/v1/audio/transcriptions";
-  const fd = new FormData();
-  fd.append("file", blob, "audio.wav");
-  fd.append("model", openai ? "whisper-1" : "whisper-large-v3-turbo");
-  fd.append("response_format", "json");
-  fd.append("temperature", "0");
-  if (settings.sourceLang && settings.sourceLang !== "auto") {
-    fd.append("language", settings.sourceLang.split("-")[0]!);
-  }
-  if (lastText) fd.append("prompt", lastText.slice(-200)); // context helps continuity
-
-  let res: Response;
-  try {
-    res = await fetch(url, { method: "POST", headers: { Authorization: "Bearer " + settings.apiKey }, body: fd });
-  } catch {
-    throw new ApiError("Can't reach the speech service — check your connection.", 0);
-  }
-  if (!res.ok) {
-    let detail = "";
-    try { detail = ((await res.json()) as { error?: { message?: string } }).error?.message || ""; } catch {}
-    if (res.status === 401) throw new ApiError("API key rejected — check it in the extension popup.", 401);
-    if (res.status === 429) throw new ApiError("Rate limit reached — slowing down for a moment.", 429);
-    throw new ApiError(`Transcription failed (${res.status}) ${detail}`, res.status);
-  }
-  return ((await res.json()) as { text?: string }).text || "";
+  const learning = learn;
+  const availableMs = deadline - performance.now();
+  if (availableMs <= 0) return;
+  // Reserve a little time to publish the original when translation reaches the deadline.
+  const wait = Math.min(TRANSLATION_WAIT_MS, availableMs - 50);
+  const translated = wait > 0
+    ? await within(translateLiveText(text, sourceLang, settings, learning), wait, null)
+    : null;
+  if (current !== run || performance.now() >= deadline || (!timing && sequence < run.lastUntimed)) return;
+  if (!timing) run.lastUntimed = sequence;
+  const applicable = settings.targetLang === lang && learn.displayMode !== "original" && learn.translator === learning.translator;
+  send({ type: "subtitle", source: text, translated: applicable ? translated : null, lang: settings.targetLang, timing, ...segment });
 }

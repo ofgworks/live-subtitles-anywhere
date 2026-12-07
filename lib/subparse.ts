@@ -8,14 +8,16 @@ export interface Cue {
 
 // Letters typical for each legacy 8-bit encoding, used to guess the right one.
 // Order matters for ties (Western before Central European / Turkish).
+const WESTERN_LETTERS = "éèàçêâôîûëïäößñáíóúüãõ";
+const TURKISH_LETTERS = "şğŞĞİı";
 const LEGACY: [encoding: string, letters: string][] = [
   ["windows-1256", "اليمنوتبرعهدكسفقحجشصطزخذثضظغءأإآةىپچژگکی"],
   ["windows-1251", "оеаинтсрвлкмдпуяыьгзбчйхжшюцщэфъё"],
   ["windows-1253", "αοιετσνηυρπκμλωςάέίόύή"],
   ["windows-1255", "יוהלארבתמשנעדכקפחצגסזטםןךףץ"],
-  ["windows-1252", "éèàçêâôîûëïäößñáíóúüãõ"],
+  ["windows-1252", WESTERN_LETTERS],
   ["windows-1250", "ęąłńśćżźěščřžůňťďőűŻŚŁŹĆý"],
-  ["windows-1254", "şğŞĞİı"]
+  ["windows-1254", WESTERN_LETTERS]
 ];
 
 export function decode(buf: ArrayBuffer, enc = "auto"): string {
@@ -35,11 +37,15 @@ export function decode(buf: ArrayBuffer, enc = "auto"): string {
     for (let i = 0; i < text.length; i++) {
       const ch = text.charAt(i);
       if (ch <= "\u007f") continue;
+      const inLatinWord = /[A-Za-z]/.test(text.charAt(i - 1) + text.charAt(i + 1));
       // Letters are listed most-common first, so common letters count more
-      const pos = letters.indexOf(ch);
+      const pos = letters.indexOf(ch.toLowerCase());
       if (pos >= 0) score += 1 + (letters.length - pos) / letters.length;
+      // Windows-1254 and ISO-8859-9 share the same Turkish letters. Reward them in Latin words:
+      // ç, ö and ü also occur in Western encodings and should count equally in either guess.
+      if (name === "windows-1254" && inLatinWord && TURKISH_LETTERS.includes(ch)) score += 3;
       // Non-Latin scripts don't sit inside Latin words ("Cafй" means the guess is wrong)
-      if (!LATIN.has(name) && (/[A-Za-z]/.test(text[i - 1] || "") || /[A-Za-z]/.test(text[i + 1] || ""))) score -= 2;
+      if (!LATIN.has(name) && inLatinWord) score -= 2;
     }
     // Hebrew text only uses bytes E0–FA; Russian also uses capitals (C0–DF) and ы ь э ю я (FB–FF)
     if (name === "windows-1255" && outsideHebrew === 0) score *= 1.5;
@@ -49,29 +55,35 @@ export function decode(buf: ArrayBuffer, enc = "auto"): string {
   return clean(new TextDecoder(best).decode(bytes));
 }
 
+const TIMESTAMP = /^(?:(\d+):)?([0-5]?\d):([0-5]?\d(?:[.,]\d+)?)$/;
+
 function parseTime(s: string | undefined): number {
-  if (!s) return NaN;
-  const parts = s.trim().replace(",", ".").split(":").map(Number);
-  let sec = 0;
-  for (const p of parts) sec = sec * 60 + p;
-  return sec;
+  const match = TIMESTAMP.exec(s?.trim() ?? "");
+  if (!match) return NaN;
+  return Number(match[1] ?? 0) * 3600 + Number(match[2]) * 60 + Number(match[3]!.replace(",", "."));
 }
 
 function cleanText(t: string): string {
   return t
     .replace(/\{\\[^}]*\}/g, "")          // {\an8} style tags
-    .replace(/<[^>]+>/g, "")              // <i>, <b>, <font>, <c.color>, <v Name>
+    .replace(/<br\s*\/?>/gi, "\n")
+    .replace(/<\/?[a-z][\w:-]*(?:\.[^\s."'<>]+)*(?=[\s/>])(?:[^<>"']|"[^"]*"|'[^']*')*>|<\d{2}:(?:\d{2}:)?\d{2}\.\d{3}>/gi, "")
     .replace(/&nbsp;/g, " ").replace(/&lt;/g, "<").replace(/&gt;/g, ">").replace(/&amp;/g, "&")
     .split("\n").map((l) => l.trim()).filter(Boolean).join("\n");
 }
 
-const TIMING = /((?:\d+:)?\d{1,2}:\d{1,2}(?:[.,]\d+)?)\s*-->\s*((?:\d+:)?\d{1,2}:\d{1,2}(?:[.,]\d+)?)/;
+const TIMING = /^\s*((?:\d+:)?\d{1,2}:\d{1,2}(?:[.,]\d+)?)\s*-->\s*((?:\d+:)?\d{1,2}:\d{1,2}(?:[.,]\d+)?)(?=\s|$)/;
 
-function parseSrtVtt(text: string): Cue[] {
+function parseSrtVtt(lines: string[], isVtt: boolean): Cue[] {
   const out: Cue[] = [];
-  const lines = text.split("\n");
   const line = (k: number) => lines[k] ?? "";
-  for (let i = 0; i < lines.length; i++) {
+  let i = 0;
+  if (isVtt) while (i < lines.length && line(i).trim() && !TIMING.test(line(i))) i++;
+  for (; i < lines.length; i++) {
+    if (isVtt && !line(i - 1).trim() && /^(?:NOTE(?:[ \t]|$)|(?:STYLE|REGION)[ \t]*$)/.test(line(i))) {
+      while (i + 1 < lines.length && line(i + 1).trim()) i++;
+      continue;
+    }
     const m = TIMING.exec(line(i));
     if (!m) continue;
     const buf: string[] = [];
@@ -87,11 +99,11 @@ function parseSrtVtt(text: string): Cue[] {
   return out;
 }
 
-function parseAss(text: string): Cue[] {
+function parseAss(lines: string[]): Cue[] {
   const out: Cue[] = [];
   let fmt = ["layer", "start", "end", "style", "name", "marginl", "marginr", "marginv", "effect", "text"];
-  let inEvents = false;
-  for (const raw of text.split("\n")) {
+  let inEvents = true; // An ASS excerpt can contain only Format and Dialogue records.
+  for (const raw of lines) {
     const line = raw.trim();
     if (/^\[.*\]$/.test(line)) { inEvents = /^\[events\]$/i.test(line); continue; }
     if (!inEvents) continue;
@@ -121,12 +133,24 @@ function parseAss(text: string): Cue[] {
 }
 
 export function parse(text: string): Cue[] {
-  text = text.replace(/\r\n?/g, "\n");
-  const isAss = /^\s*\[script info\]/im.test(text) || /^\s*dialogue\s*:/im.test(text);
-  const cues = isAss ? parseAss(text) : parseSrtVtt(text);
+  const lines = text.replace(/^\uFEFF/, "").split(/\r\n?|\n/);
+  const isVtt = /^WEBVTT(?:[ \t]|$)/.test(lines[0]!);
+  let isAss = false;
+  if (!isVtt) for (const line of lines) {
+    if (TIMING.test(line)) break;
+    if (/^\s*(?:\[(?:script info|events)\]\s*$|dialogue\s*:)/i.test(line)) { isAss = true; break; }
+  }
+  const cues = isAss ? parseAss(lines) : parseSrtVtt(lines, isVtt);
   cues.sort((a, b) => a.start - b.start || a.end - b.end);
-  // Drop exact duplicates (common in ASS files with multiple layers)
-  return cues.filter((c, i) => !i || c.start !== cues[i - 1]!.start || c.text !== cues[i - 1]!.text);
+  // Exact duplicates can be separated by other cues on the same ASS time range.
+  const seen = new Set<string>();
+  return cues.filter((cue, i) => {
+    const previous = cues[i - 1];
+    if (cue.start !== previous?.start || cue.end !== previous.end) seen.clear();
+    if (seen.has(cue.text)) return false;
+    seen.add(cue.text);
+    return true;
+  });
 }
 
 function lastStartAtOrBefore(cues: readonly Cue[], t: number): number {

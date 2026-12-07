@@ -1,6 +1,12 @@
 // Shared subtitle look (used by the popup preview, live mode and subtitle-file mode).
 export type Edge = "none" | "shadow" | "outline" | "both";
 export type LineKind = "main" | "original" | "info";
+export const MAX_POSITION = 85; // keep room above the caption and match the popup slider
+
+export function dragPosition(start: number, deltaY: number, videoHeight: number): number {
+  if (videoHeight <= 0) return start;
+  return Math.round(Math.min(MAX_POSITION, Math.max(0, start - deltaY * 100 / videoHeight)));
+}
 
 export interface StyleSettings {
   fontSize: number;
@@ -25,7 +31,7 @@ export const DEFAULTS: StyleSettings = {
   fontFamily: "system",
   bold: true,
   edge: "shadow",        // none | shadow | outline | both
-  origColor: "#d7d7d7"   // color of the original line when "also show original" is on
+  origColor: "#d7d7d7"   // color of the second line when both languages are shown
 };
 
 export const FONTS: Record<string, string> = {
@@ -70,17 +76,22 @@ export function lineStyle(settings: Partial<StyleSettings>, kind: LineKind = "ma
     textShadow: textShadow(s.edge),
     lineHeight: "1.35",
     whiteSpace: "pre-wrap",
-    boxDecorationBreak: "clone",
-    webkitBoxDecorationBreak: "clone"
-  } as Partial<CSSStyleDeclaration>;
+    unicodeBidi: "plaintext",
+    textWrap: "balance",
+    overflowWrap: "anywhere",
+    maxWidth: "100%",
+    boxSizing: "border-box"
+  };
 }
 
 // CSS for the browser's own subtitle display (used when the bare <video> is fullscreen)
 export function cueCss(settings: Partial<StyleSettings>): string {
   const s = { ...DEFAULTS, ...settings };
-  return `video::cue { color: ${s.textColor}; background-color: ${rgba(s.bgColor, s.bgOpacity)};
+  return `video::cue(. live-subs-main), video::cue(.live-subs-original) {
+    color: ${s.textColor}; background-color: ${rgba(s.bgColor, s.bgOpacity)};
     font-family: ${FONTS[s.fontFamily] || FONTS.system}; font-weight: ${s.bold ? 600 : 400};
-    text-shadow: ${textShadow(s.edge)}; }`;
+    font-size: ${s.fontSize}px; text-shadow: ${textShadow(s.edge)}; }
+    video::cue(.live-subs-original) { color: ${s.origColor}; font-size: ${s.fontSize * 0.7}px; font-weight: 400; }`;
 }
 
 export const keys = Object.keys(DEFAULTS) as (keyof StyleSettings)[];
